@@ -513,10 +513,10 @@ const controls=new THREE.OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.dampingFactor=.08;controls.target.set(0,0,0);
 controls.minDistance=.05;controls.maxDistance=100;
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x223344,1.0));
-const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(3,5,4);scene.add(key);
-const rim=new THREE.DirectionalLight(0xff8899,.6);rim.position.set(-4,2,-3);scene.add(rim);
-const fill=new THREE.DirectionalLight(0x88ccff,.4);fill.position.set(0,-3,2);scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xffffff,0x444444,.65));
+const key=new THREE.DirectionalLight(0xffffff,.55);key.position.set(3,5,4);scene.add(key);
+const rim=new THREE.DirectionalLight(0xffffff,.2);rim.position.set(-4,2,-3);scene.add(rim);
+const fill=new THREE.DirectionalLight(0xffffff,.15);fill.position.set(0,-3,2);scene.add(fill);
 
 const root=new THREE.Group();scene.add(root);
 let modelRoot=null;
@@ -540,6 +540,10 @@ function matchName(name){
   return null;
 }
 function resolveKey(obj){
+  /* প্রস্থচ্ছেদের ভেতরের সব অংশ প্রস্থচ্ছেদেরই অন্তর্ভুক্ত */
+  for(let o=obj;o&&o!==root;o=o.parent){
+    if(/_Section/i.test(o.name))return matchName(normName(o.name));
+  }
   for(let o=obj;o&&o!==root;o=o.parent){
     const k=matchName(normName(o.name));
     if(k)return k;
@@ -547,24 +551,6 @@ function resolveKey(obj){
   return null;
 }
 
-/* মডেলে নিজস্ব রঙ না থাকলে অংশ অনুযায়ী রঙ */
-const PART_COLORS={receptacle:0x6B8E23,epicalyx:0x2E7D32,calyx:0x558B2F,corolla:0xD81B3C,androecium:0xF4B400,gynoecium:0x9C1B4B,ovary:0xA5C663};
-function paint(mesh,key){
-  const list=[].concat(mesh.material).map(src=>{
-    const m=src.clone();
-    m.side=THREE.DoubleSide;
-    if('metalness' in m){m.metalness=0;m.roughness=.65;}
-    if(m.map&&!m.map.image)m.map=null;
-    const c=m.color;
-    const grey=c&&Math.max(c.r,c.g,c.b)-Math.min(c.r,c.g,c.b)<.05;
-    if(grey&&!m.map&&!m.vertexColors){
-      c.setHex(PART_COLORS[key&&DB[key].grp]||0x7CB342).convertSRGBToLinear();
-    }
-    m.needsUpdate=true;
-    return m;
-  });
-  mesh.material=Array.isArray(mesh.material)?list:list[0];
-}
 function registerMeshes(obj){
   obj.updateMatrixWorld(true);
   findClusters(obj);
@@ -574,7 +560,8 @@ function registerMeshes(obj){
   obj.traverse(o=>{
     if(!o.isMesh)return;
     o.userData.dbKey=resolveKey(o);
-    paint(o,o.userData.dbKey);
+    /* মডেলের material অপরিবর্তিত; শুধু দুই পাশ দৃশ্যমান */
+    [].concat(o.material).forEach(m=>{m.side=THREE.DoubleSide;m.needsUpdate=true;});
     o.userData.basePos=o.position.clone();
     const c=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
     const dir=c.clone().sub(center);
