@@ -132,6 +132,9 @@ body.lang-bn{font-family:var(--font-bn)}
 .loading-card p{font-size:.82rem;color:#B6BCE0;margin-top:4px}
 .bar{width:100%;height:4px;background:rgba(255,255,255,.14);border-radius:4px;overflow:hidden;margin-top:14px;min-width:240px}
 .bar>i{display:block;height:100%;width:0;background:linear-gradient(135deg,#F59E0B,#F43F5E);transition:width .25s}
+.error-box{display:none;text-align:center;padding:20px;color:#FFD1D1}
+.error-box h3{color:#fff;margin-bottom:6px}
+.error-box button{margin-top:12px;padding:8px 18px;border-radius:8px;border:0;background:var(--grad-red);color:#fff;font-weight:700;cursor:pointer;font-family:inherit}
 
 /* ---------- PANEL ---------- */
 .panel{display:flex;flex-direction:column;overflow:hidden}
@@ -140,7 +143,7 @@ body.lang-bn{font-family:var(--font-bn)}
 .panel-head h2,.panel-head .en{color:#fff}
 .panel-head h2{font-size:1.1rem;font-weight:700;line-height:1.3;word-break:break-word}
 .panel-head .en{font-size:.78rem;font-weight:500;margin-top:2px;opacity:.85}
-.panel-body{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:10px 16px;flex:1}
+.panel-body{display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding:10px 16px;flex:1}
 #detail{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .detail-title{font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:8px;padding-bottom:10px;margin-bottom:4px;border-bottom:1px solid var(--line)}
 .detail-title i,.more h4{color:var(--indigo)}
@@ -154,18 +157,6 @@ body.lang-bn{font-family:var(--font-bn)}
 .more h4{font-size:.92rem;margin:10px 0 4px}
 .more p{font-size:.88rem;color:var(--ink2);line-height:1.75}
 .group-tag{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;font-weight:600;background:#E7F2F1;color:#0F6E6A;border:1px solid #BFE3E0;padding:5px 11px;border-radius:20px}
-
-.tabs{display:flex;gap:4px;background:#F1F4F6;padding:3px;border-radius:9px;flex:none}
-.tabs button{border:0;background:none;font:600 .8rem inherit;font-family:inherit;padding:6px;border-radius:7px;cursor:pointer;color:var(--muted);flex:1}
-.tabs button.on{background:#fff;color:var(--indigo);box-shadow:var(--shadow-sm)}
-.book{flex:1;min-height:0;overflow:hidden}
-.flow{height:100%;column-gap:24px;column-fill:auto;font-size:.9rem}
-.flow p{margin:0 0 8px;font-size:inherit;orphans:2;widows:2}
-.flow li{break-inside:avoid}
-.flow .facts,.flow .more{display:block;margin:0;border:0;padding-top:0}
-.pager{flex:none;display:flex;justify-content:center;align-items:center;gap:14px;font-size:.8rem;padding-top:6px}
-.pager button{background:#F1F4F6;border:0;border-radius:7px;width:44px;padding:6px;color:var(--ink);font:600 .8rem inherit;cursor:pointer}
-.pager button:disabled{opacity:.35;cursor:default}
 
 .fs-close-btn{
   position:absolute;top:14px;right:14px;z-index:60;display:none;place-items:center;
@@ -206,7 +197,6 @@ body.lang-bn{font-family:var(--font-bn)}
   .wrap{padding:8px}.grid{gap:8px}
   .brand-sub{display:none}.brand-title{font-size:.95rem}
   .lang-btn{padding:6px 11px;font-size:.78rem}
-  .panel-body{overflow:visible}
 }
 @media(orientation:landscape) and (max-height:560px){
   .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
@@ -256,11 +246,16 @@ body.lang-bn{font-family:var(--font-bn)}
         <button class="ctrl" id="btnFullscreen" title="Fullscreen"><i class="fas fa-expand"></i></button>
       </div>
       <div class="loading" id="loading">
-        <div class="loading-card">
+        <div class="loading-card" id="loadingCard">
           <div class="spinner"></div>
           <h3 data-i18n="loadingTitle">Loading flower 3D model</h3>
           <p id="loadText" data-i18n="loadingSub">Preparing...</p>
           <div class="bar"><i id="loadBar"></i></div>
+        </div>
+        <div class="error-box" id="errorBox">
+          <h3 data-i18n="errorTitle">Loading Error</h3>
+          <p id="errorMsg">Failed to load model</p>
+          <button id="btnRetry" data-i18n="retry">Try Again</button>
         </div>
       </div>
     </div>
@@ -290,12 +285,12 @@ const UI={
     heroTitle:'জবা ফুলের ৩ডি অ্যানাটমি',heroSub:'কোনো অংশের ওপর হোভার করলে নাম দেখাবে, ক্লিক করলে বিস্তারিত তথ্য পাবেন',
     viewerPill:'ইন্টারেক্টিভ ভিউয়ার',loading:'লোডিং...',loadingTitle:'ফুলের ৩ডি মডেল লোড হচ্ছে',
     loadingSub:'প্রস্তুত হচ্ছে...',panelTitle:'জবা ফুলের পরিচিতি',
-    loaded:'মডেল লোডেড',errorTitle:'লোডিং ত্রুটি',errorSub:'Hibiscus.glb লোড করা যায়নি',
+    loaded:'মডেল লোডেড',errorTitle:'লোডিং ত্রুটি',errorSub:'Hibiscus_rosa_sinensis.glb লোড করা যায়নি',
     retry:'আবার চেষ্টা করুন',desc:'বিস্তারিত বর্ণনা',facts:'গুরুত্বপূর্ণ তথ্য',group:'শ্রেণি',
     selected:'নির্বাচিত',selectedGroup:'নির্বাচিত শ্রেণি',
     defaultTitle:'জবা ফুলের পরিচিতি',
     defaultDesc:'Hibiscus rosa-sinensis (জবা বা China rose) মালভেসি (Malvaceae) পরিবারের একটি সপুষ্পক উদ্ভিদ। এর ফুলের গঠনে পাঁচটি বৃতি (sepal), পাঁচটি পাপড়ি (corolla), অসংখ্য যুক্ত পুংকেশর নিয়ে গঠিত একটি পুংস্তম্ভ (staminal column) এবং পাঁচটি গর্ভপত্রযুক্ত গর্ভাশয় (ovary) থাকে। ফুলটি পরাগায়নে সাহায্য করে এবং এর গর্ভাশয়ের ভেতরে বীজ তৈরি হয়।',
-    defaultFacts:['পরিবার: Malvaceae','বৃতি (Calyx): ৫টি সিপাল','দলমণ্ডল (Corolla): ৫টি পাপড়ি','পুংকেশর: অসংখ্য, মিশ্রিত (monadelphous)','গর্ভাশয়: ৫টি গর্ভপত্র, বহুকোষী','ঔষধি ও শোভাময় উভয় উদ্দেশ্যে ব্যবহৃত'],
+    defaultFacts:['পরিবার: Malvaceae','বৃতি (Calyx): ৫টি সিপাল','দলমণ্ডল (Corolla): ৫টি পাপড়ি','পুংকেশর: অসংখ্য, একগুচ্ছ (monadelphous)','গর্ভাশয়: ৫টি গর্ভপত্র, বহুপ্রকোষ্ঠী','ঔষধি ও শোভাময় উভয় উদ্দেশ্যে ব্যবহৃত'],
     groups:{receptacle:'পুষ্পাধার ও মূল',epicalyx:'উপবৃতি (Epicalyx)',calyx:'বৃতি (Calyx)',corolla:'দলমণ্ডল (Corolla)',androecium:'পুংস্তবক (Androecium)',gynoecium:'স্ত্রীস্তবক (Gynoecium)',ovary:'গর্ভাশয়ের অন্তর্গঠন'}
   },
   en:{
@@ -303,7 +298,7 @@ const UI={
     heroTitle:'Hibiscus rosa-sinensis 3D Anatomy',heroSub:'Hover a floral part to see its name, click for full details',
     viewerPill:'Interactive Viewer',loading:'Loading...',loadingTitle:'Loading flower 3D model',
     loadingSub:'Preparing...',panelTitle:'Flower Overview',
-    loaded:'Model Loaded',errorTitle:'Loading Error',errorSub:'Failed to load Hibiscus.glb',
+    loaded:'Model Loaded',errorTitle:'Loading Error',errorSub:'Failed to load Hibiscus_rosa_sinensis.glb',
     retry:'Try Again',desc:'Detailed Description',facts:'Key Facts',group:'Group',
     selected:'Selected',selectedGroup:'Selected Group',
     defaultTitle:'Hibiscus Flower Overview',
@@ -320,7 +315,6 @@ function add(key,grp,bnName,bnDesc,bnFacts,enName,enDesc,enFacts){
   DB[key]={grp,bn:{name:bnName,desc:bnDesc,facts:bnFacts||[]},en:{name:enName,desc:enDesc,facts:enFacts||[]}};
 }
 
-/* 1. Receptacle */
 add('Hibiscus_Flower_Root','receptacle',
 'পুষ্পাধার ও মূল (Receptacle / Flower Base)',
 'ফুলের সব অংশ যে পুষ্পাধারের ওপর বসে থাকে তার ভিত্তি। এটি পুষ্প stalk (pedicel)-এর সাথে যুক্ত থেকে বৃতি, দলমণ্ডল ও গর্ভাশয়কে ধারণ করে।',
@@ -329,7 +323,6 @@ add('Hibiscus_Flower_Root','receptacle',
 'The base on which all floral parts sit. It connects the pedicel to the calyx, corolla and ovary and supports the whole flower.',
 ['Part: Receptacle','Function: Holds all floral parts','Connection: Pedicel and ovary']);
 
-/* 2. Epicalyx */
 add('Epicalyx','epicalyx',
 'উপবৃতি (Epicalyx)',
 'বৃতির (calyx) নিচে অবস্থিত সবুজ বৃতি-সদৃশ ছোট অংশগুলোর সমষ্টি। জবা ফুলে এটি সাধারণত ৭–১০টি ছোট মঞ্জরিপত্র (bracteole) নিয়ে গঠিত এবং কুঁড়িকে রক্ষা করে।',
@@ -349,14 +342,13 @@ for(let i=1;i<=7;i++){
   ['Part: One epicalyx bracteole','Location: In a ring below the calyx','Function: Bud protection']);
 }
 
-/* 3. Calyx */
 add('Calyx','calyx',
 'বৃতি (Calyx)',
 'পাঁচটি সবুজ বৃতি-পত্র (sepal)-এর সমষ্টি, যা ফুলের সবচেয়ে বাইরের প্রধান আবরণ। এটি কুঁড়ি অবস্থায় দলমণ্ডল ও প্রজনন অঙ্গগুলোকে রক্ষা করে। জবা ফুলের বৃতিতে ৫টি সিপাল থাকে।',
-['সংখ্যা: ৫টি সিপাল','অবস্থান: দলমণ্ডলের নিচে, উপবৃতির উপরে','কার্য: কুঁড়ি ও ভেতরের অংশ রক্ষা','ধরন: বহুবৃতি (polysepalous)'],
+['সংখ্যা: ৫টি সিপাল','অবস্থান: দলমণ্ডলের নিচে, উপবৃতির উপরে','কার্য: কুঁড়ি ও ভেতরের অংশ রক্ষা','ধরন: যুক্তবৃতি (gamosepalous)'],
 'Calyx',
 'The whorl of five green sepals, the outermost main covering of the flower. It protects the petals and reproductive organs in the bud. Hibiscus has 5 sepals.',
-['Count: 5 sepals','Location: Below corolla, above epicalyx','Function: Protects bud and inner parts','Type: Polysepalous']);
+['Count: 5 sepals','Location: Below corolla, above epicalyx','Function: Protects bud and inner parts','Type: Gamosepalous']);
 
 for(let i=1;i<=5;i++){
   const n=String(i).padStart(2,'0');
@@ -369,16 +361,14 @@ for(let i=1;i<=5;i++){
   ['Total sepals: 5','Location: Outer covering of flower','Function: Protection']);
 }
 
-/* 4. Corolla */
 add('Corolla','corolla',
 'দলমণ্ডল (Corolla)',
-'পাঁচটি বড়, রঙিন পাপড়ি (petal)-এর সমষ্টি। জবার দলমণ্ডল উজ্জ্বল লাল, গোলাপি বা হলুদ হয়ে থাকে এবং পরাগায়নকারী পাখি ও পোকামাকড়কে আকর্ষণ করে। পাপড়িগুলো গোড়ায় যুক্ত থাকে (gamopetalous)।',
-['সংখ্যা: ৫টি পাপড়ি','রঙ: সাধারণত উজ্জ্বল লাল','কার্য: পরাগায়নকারীকে আকর্ষণ','ধরন: যুক্তদল (gamopetalous)'],
+'পাঁচটি বড়, রঙিন পাপড়ি (petal)-এর সমষ্টি। জবার দলমণ্ডল উজ্জ্বল লাল, গোলাপি বা হলুদ হয়ে থাকে এবং পরাগায়নকারী পাখি ও পোকামাকড়কে আকর্ষণ করে। পাপড়িগুলো পরস্পর মুক্ত (polypetalous), তবে গোড়ায় পুংকেশরীয় নলের সাথে যুক্ত থাকে।',
+['সংখ্যা: ৫টি পাপড়ি','রঙ: সাধারণত উজ্জ্বল লাল','কার্য: পরাগায়নকারীকে আকর্ষণ','ধরন: মুক্তদল (polypetalous)'],
 'Corolla',
-'The whorl of five large, coloured petals. Hibiscus corolla is usually bright red, pink or yellow and attracts pollinators such as birds and insects. Petals are fused at the base (gamopetalous).',
-['Count: 5 petals','Colour: Usually bright red','Function: Attracts pollinators','Type: Gamopetalous']);
+'The whorl of five large, coloured petals. Hibiscus corolla is usually bright red, pink or yellow and attracts pollinators such as birds and insects. Petals are free from each other (polypetalous) but joined to the staminal tube at the base.',
+['Count: 5 petals','Colour: Usually bright red','Function: Attracts pollinators','Type: Polypetalous']);
 
-/* 5. Androecium */
 add('Androecium','androecium',
 'পুংস্তবক (Androecium / Staminal Column)',
 'জবা ফুলের অসংখ্য পুংকেশর (stamen) ফিলামেন্টের মাধ্যমে যুক্ত হয়ে একটি নলাকার পুংস্তম্ভ (staminal column) গঠন করে, যাকে monadelphous condition বলে। এর ওপর অসংখ্য রেণুথলি (anther) থাকে, যা পরাগরেণু উৎপাদন করে।',
@@ -387,7 +377,6 @@ add('Androecium','androecium',
 'The numerous stamens of Hibiscus fuse by their filaments into a tubular staminal column — a monadelphous condition. Numerous anthers sit on it and produce pollen grains.',
 ['Type: Monadelphous (fused stamens)','Parts: Filament + Anther','Function: Pollen production','Special: Forms a tubular column']);
 
-/* 6. Gynoecium */
 add('Gynoecium','gynoecium',
 'স্ত্রীস্তবক (Gynoecium / Pistil)',
 'ফুলের স্ত্রী প্রজনন অঙ্গ। জবার গর্ভাশয় ৫টি গর্ভপত্র (carpel) যুক্ত হয়ে গঠিত হয় এবং পুংস্তম্ভের ভেতর দিয়ে স্টাইল (style) ও পাঁচটি রসিলা দাগ (stigma) বেরিয়ে আসে। পরাগায়নের পর গর্ভাশয়ে বীজ তৈরি হয়।',
@@ -396,10 +385,9 @@ add('Gynoecium','gynoecium',
 'The female reproductive organ. The Hibiscus ovary is formed by five fused carpels (syncarpous), and the style with five sticky stigmas emerges through the staminal column. After pollination, seeds develop in the ovary.',
 ['Carpels: 5 (syncarpous)','Parts: Ovary, style, stigma','Stigma: 5, sticky','Function: Pollen reception and seed production']);
 
-/* 7. Ovary Internal Anatomy */
 add('Ovary_Longitudinal_Section','ovary',
 'গর্ভাশয়ের লম্বচ্ছেদ (Ovary - Longitudinal Section)',
-'গর্ভাশয়কে লম্বালম্বিভাবে কাটলে দেখা যায় ভেতরের বহুকোষী (multilocular) প্রকোষ্ঠ, অক্ষীয় প্লাসেন্টেশন (axile placentation) এবং ডিম্বক (ovule)-এর বিন্যাস। জবার গর্ভাশয়ে ৫টি প্রকোষ্ঠ ও প্রতিটিতে একাধিক ডিম্বক থাকে।',
+'গর্ভাশয়কে লম্বালম্বিভাবে কাটলে দেখা যায় ভেতরের বহুপ্রকোষ্ঠী (multilocular) প্রকোষ্ঠ, অক্ষীয় প্লাসেন্টেশন (axile placentation) এবং ডিম্বক (ovule)-এর বিন্যাস। জবার গর্ভাশয়ে ৫টি প্রকোষ্ঠ ও প্রতিটিতে একাধিক ডিম্বক থাকে।',
 ['দৃশ্য: লম্বচ্ছেদ','প্রকোষ্ঠ: ৫টি (multilocular)','প্লাসেন্টেশন: অক্ষীয় (axile)','ধারণ করে: ডিম্বক (ovules)'],
 'Ovary - Longitudinal Section',
 'A lengthwise cut of the ovary reveals the internal multilocular chambers, axile placentation and arrangement of ovules. The Hibiscus ovary has 5 locules with several ovules in each.',
@@ -417,7 +405,7 @@ add('Ovary_Transverse_Section','ovary',
 const GROUP={
   receptacle:{bn:{name:'পুষ্পাধার (Receptacle)',desc:'ফুলের সমস্ত অংশ যে ভিত্তির ওপর বসে থাকে। এটি পুষ্প stalk-এর সাথে যুক্ত হয়ে বৃতি, দলমণ্ডল ও গর্ভাশয়কে ধারণ করে এবং পুষ্পভাগগুলোকে সঠিক অবস্থানে রাখে।',facts:['পুষ্প stalk-এর সাথে যুক্ত','সব পুষ্পভাগকে ধারণ করে','গর্ভাশয়ের গোড়ায় অবস্থিত']},en:{name:'Receptacle',desc:'The base on which all floral parts sit. It connects to the pedicel and holds the calyx, corolla and ovary in position.',facts:['Joined to the pedicel','Holds all floral parts','Located at the base of the ovary']}},
   epicalyx:{bn:{name:'উপবৃতি (Epicalyx)',desc:'বৃতির নিচে অবস্থিত সবুজ মঞ্জরিপত্রের বৃত্ত। জবা ফুলে এটি ৭–১০টি ছোট অংশ নিয়ে গঠিত এবং কুঁড়িকে রক্ষা করে।',facts:['সাধারণত ৭–৮টি মঞ্জরিপত্র','বৃতির নিচে অবস্থিত','কুঁড়ি সুরক্ষায় সাহায্য করে']},en:{name:'Epicalyx',desc:'The whorl of green bracteoles below the calyx. In Hibiscus it has 7–10 parts and protects the bud.',facts:['Usually 7–8 bracteoles','Located below the calyx','Helps protect the bud']}},
-  calyx:{bn:{name:'বৃতি (Calyx)',desc:'পাঁচটি সবুজ বৃতি-পত্রের সমষ্টি, যা ফুলের বাইরের প্রধান আবরণ। এটি কুঁড়ি অবস্থায় দলমণ্ডল ও প্রজনন অঙ্গ রক্ষা করে।',facts:['৫টি সিপাল','বহুবৃতি (polysepalous)','কুঁড়ি রক্ষা করে']},en:{name:'Calyx',desc:'The whorl of five green sepals, the main outer covering of the flower. It protects the petals and reproductive organs in the bud.',facts:['5 sepals','Polysepalous','Protects the bud']}},
+  calyx:{bn:{name:'বৃতি (Calyx)',desc:'পাঁচটি সবুজ বৃতি-পত্রের সমষ্টি, যা ফুলের বাইরের প্রধান আবরণ। এটি কুঁড়ি অবস্থায় দলমণ্ডল ও প্রজনন অঙ্গ রক্ষা করে।',facts:['৫টি সিপাল','যুক্তবৃতি (gamosepalous)','কুঁড়ি রক্ষা করে']},en:{name:'Calyx',desc:'The whorl of five green sepals, the main outer covering of the flower. It protects the petals and reproductive organs in the bud.',facts:['5 sepals','Gamosepalous','Protects the bud']}},
   corolla:{bn:{name:'দলমণ্ডল (Corolla)',desc:'পাঁচটি বড় রঙিন পাপড়ির সমষ্টি। জবার দলমণ্ডল উজ্জ্বল লাল বা গোলাপি এবং পরাগায়নকারীকে আকর্ষণ করে।',facts:['৫টি পাপড়ি','উজ্জ্বল রঙের','পরাগায়নকারী আকর্ষণ করে']},en:{name:'Corolla',desc:'The whorl of five large coloured petals. Hibiscus corolla is bright red or pink and attracts pollinators.',facts:['5 petals','Brightly coloured','Attracts pollinators']}},
   androecium:{bn:{name:'পুংস্তবক (Androecium)',desc:'অসংখ্য পুংকেশর যুক্ত হয়ে নলাকার পুংস্তম্ভ গঠন করে (monadelphous)। রেণুথলি পরাগরেণু উৎপাদন করে।',facts:['Monadelphous','পুংস্তম্ভ গঠন করে','পরাগরেণু উৎপাদন করে']},en:{name:'Androecium',desc:'Numerous stamens fused into a tubular staminal column (monadelphous). Anthers produce pollen grains.',facts:['Monadelphous','Forms a staminal column','Produces pollen']}},
   gynoecium:{bn:{name:'স্ত্রীস্তবক (Gynoecium)',desc:'৫টি গর্ভপত্র যুক্ত হয়ে গর্ভাশয় গঠন করে (syncarpous)। স্টাইল ও ৫টি রসিলা স্টিগমা পুংস্তম্ভের ভেতর দিয়ে বেরিয়ে আসে।',facts:['৫টি গর্ভপত্র','Syncarpous','৫টি রসিলা স্টিগমা']},en:{name:'Gynoecium',desc:'Five fused carpels form the ovary (syncarpous). The style and five sticky stigmas emerge through the staminal column.',facts:['5 carpels','Syncarpous','5 sticky stigmas']}},
@@ -428,8 +416,8 @@ const GROUP={
 const X=[
 [/Epicalyx|Bract/,'উপবৃতির মঞ্জরিপত্রগুলো বৃতির গোড়ায় বৃত্তাকারে সাজানো থাকে এবং দেখতে ছোট সবুজ পাতার মতো।','এগুলো ফুল ফোটার আগে কুঁড়িকে পোকামাকড় ও যান্ত্রিক আঘাত থেকে রক্ষা করে।','The epicalyx bracteoles are arranged in a ring at the base of the calyx and look like small green leaves.','They protect the bud from insects and mechanical damage before flowering.'],
 [/Calyx|Sepal/,'বৃতির সিপালগুলো সবুজ, রসালো ও কিছুটা যুক্ত থাকে; ফুল ফোটার সাথে সাথে এগুলো পেছনের দিকে সরে যায়।','শুষ্ক বা ক্ষতিগ্রস্ত বৃতিতে কুঁড়ি ফাটতে সমস্যা হয় এবং ফুল অকালে ঝরে পড়তে পারে।','The sepals are green, fleshy and partly fused; they bend back as the flower opens.','A damaged or dry calyx can prevent the bud from opening and cause early flower drop.'],
-[/Corolla/,'দলমণ্ডলের পাপড়িগুলো বড়, পাতলা ও উজ্জ্বল রঙের হয়; গোড়ায় এরা যুক্ত থাকে।','পাপড়ির রঙ ও আকৃতি পরাগায়নকারী পাখি ও পোকামাকড়কে আকর্ষণে মূল ভূমিকা রাখে।','The petals are large, thin and brightly coloured, fused at the base.','Petal colour and shape play the main role in attracting pollinating birds and insects.'],
-[/Androecium/,'পুংকেশরের ফিলামেন্টগুলো যুক্ত হয়ে একটি নল (staminal column) তৈরি করে, যার ওপর অসংখ্য এক-কোষীয় রেণুথলি থাকে।','পরিপক্ব রেণুথলি ফেটে পরাগরেণু বের হয়, যা পোকামাকড়ের গায়ে লেগে অন্য ফুলে انتقال পায়।','The filaments fuse into a tube (staminal column) bearing numerous one-celled anthers.','Ripe anthers burst to release pollen, which sticks to insects and is carried to other flowers.'],
+[/Corolla/,'দলমণ্ডলের পাপড়িগুলো বড়, পাতলা ও উজ্জ্বল রঙের হয়; এরা পরস্পর মুক্ত, তবে গোড়ায় পুংকেশরীয় নলের সাথে যুক্ত।','পাপড়ির রঙ ও আকৃতি পরাগায়নকারী পাখি ও পোকামাকড়কে আকর্ষণে মূল ভূমিকা রাখে।','The petals are large, thin and brightly coloured, free from each other, joined to the staminal tube at the base.','Petal colour and shape play the main role in attracting pollinating birds and insects.'],
+[/Androecium/,'পুংকেশরের ফিলামেন্টগুলো যুক্ত হয়ে একটি নল (staminal column) তৈরি করে, যার ওপর অসংখ্য এক-কোষীয় রেণুথলি থাকে।','পরিপক্ব রেণুথলি ফেটে পরাগরেণু বের হয়, যা পোকামাকড়ের গায়ে লেগে অন্য ফুলে স্থানান্তরিত হয়।','The filaments fuse into a tube (staminal column) bearing numerous one-celled anthers.','Ripe anthers burst to release pollen, which sticks to insects and is carried to other flowers.'],
 [/Gynoecium/,'পুংস্তম্ভের ভেতর দিয়ে স্টাইল ওপরে ওঠে এবং শেষে ৫টি রসিলা স্টিগমায় বিভক্ত হয়।','পরাগরেণু স্টিগমায় পড়লে পরাগনালি তৈরি হয়ে গর্ভাশয়ে পৌঁছে নিষেক ঘটায়।','The style rises through the staminal column and ends in five sticky stigmas.','When pollen lands on a stigma, a pollen tube grows down to the ovary and fertilisation occurs.'],
 [/Ovary/,'গর্ভাশয়ের ভেতরের দেয়ালে অক্ষ বরাবর ডিম্বকগুলো সাজানো থাকে, যা axile placentation নির্দেশ করে।','নিষেকের পর ডিম্বক থেকে বীজ এবং গর্ভাশয় থেকে ফল (ক্যাপসুল) তৈরি হয়।','Ovules are arranged along the central axis inside the ovary, indicating axile placentation.','After fertilisation, ovules become seeds and the ovary develops into a fruit (capsule).']
 ];
@@ -440,7 +428,7 @@ function moreHTML(k){
 }
 
 /* ===== 4. STATE & HELPERS ===== */
-const MODEL_URL='Hibiscus.glb';
+const MODEL_URL='Hibiscus_rosa_sinensis.glb';
 let selectedKey=null, selectedGroup=null;
 const $=id=>document.getElementById(id);
 const T=k=>UI[LANG][k]||k;
@@ -473,6 +461,7 @@ function showOverview(){
       <ul class="facts">${T('defaultFacts').map(f=>`<li>${f}</li>`).join('')}</ul>
     </div>`;
   renderChips();clearHighlight();
+  if(typeof focusView==='function'&&typeof controls!=='undefined')focusView(false);
 }
 function selectGroup(g){
   selectedGroup=g;selectedKey=null;
@@ -488,7 +477,7 @@ function selectGroup(g){
       <ul class="facts">${(data.facts||[]).map(f=>`<li>${f}</li>`).join('')}</ul>
     </div>
     ${moreHTML(g)}`;
-  renderChips();highlightGroup(g);
+  renderChips();highlightGroup(g);focusView(g==='ovary');
 }
 function selectKey(k){
   if(!DB[k]){showOverview();return;}
@@ -508,6 +497,7 @@ function selectKey(k){
   $('selIndicatorText').textContent=grpName(DB[k].grp)+' • '+e.name;
   $('selIndicator').classList.add('show');
   highlightKey(k);
+  focusView(DB[k].grp==='ovary');
 }
 
 /* ===== 7. THREE.JS SCENE ===== */
@@ -521,7 +511,7 @@ const camera=new THREE.PerspectiveCamera(45,canvas.clientWidth/canvas.clientHeig
 camera.position.set(0,0.3,3.2);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.dampingFactor=.08;controls.target.set(0,0,0);
-controls.minDistance=.5;controls.maxDistance=12;
+controls.minDistance=.05;controls.maxDistance=100;
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x223344,1.0));
 const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(3,5,4);scene.add(key);
@@ -531,155 +521,175 @@ const fill=new THREE.DirectionalLight(0x88ccff,.4);fill.position.set(0,-3,2);sce
 const root=new THREE.Group();scene.add(root);
 let modelRoot=null;
 const pickables=[];
-const matCache={};
-function matFor(name){
-  if(matCache[name])return matCache[name];
-  let c=0xcc3344;
-  if(/epicalyx|bract|calyx|sepal/i.test(name))c=0x2e7d32;
-  else if(/corolla/i.test(name))c=0xd81b2a;
-  else if(/androecium/i.test(name))c=0xf2b134;
-  else if(/gynoecium/i.test(name))c=0xf7e08a;
-  else if(/ovary/i.test(name))c=0xe8c86a;
-  else if(/root|receptacle/i.test(name))c=0x3c7a45;
-  const m=new THREE.MeshStandardMaterial({color:c,roughness:.65,metalness:.05});
-  matCache[name]=m;return m;
-}
-function normName(n){return String(n||'').replace(/\s+/g,'_').replace(/\.\d+$/,'')}
 
-function registerMeshes(obj){
-  obj.traverse(o=>{
-    if(o.isMesh){
-      o.userData.dbKey=resolveKey(normName(o.name), normName(o.parent&&o.parent.name));
-      o.userData.basePos=o.position.clone();
-      o.userData.baseScale=o.scale.clone();
-      pickables.push(o);
-    }
-  });
+function normName(n){return String(n||'').replace(/\s+/g,'_').replace(/\.\d+$/,'')}
+function matchName(name){
+  const l=name.toLowerCase(), base=l.replace(/_?\d{3}$/,'');
+  const exact=Object.keys(DB).find(k=>k.toLowerCase()===l||k.toLowerCase()===base);
+  if(exact)return exact;
+  let m=l.match(/bract[^1-9]*([1-7])/); if(m)return 'Epicalyx_Bract_0'+m[1];
+  m=l.match(/sepal[^1-9]*([1-5])/); if(m)return 'Sepal_0'+m[1];
+  if(/epicalyx|bract/.test(l))return 'Epicalyx';
+  if(/calyx|sepal/.test(l))return 'Calyx';
+  if(/corolla|petal/.test(l))return 'Corolla';
+  if(/androecium|stamen|anther|filament|staminal/.test(l))return 'Androecium';
+  if(/longitudinal/.test(l))return 'Ovary_Longitudinal_Section';
+  if(/transverse/.test(l))return 'Ovary_Transverse_Section';
+  if(/gynoecium|pistil|stigma|style/.test(l))return 'Gynoecium';
+  if(/root|receptacle|pedicel/.test(l))return 'Hibiscus_Flower_Root';
+  return null;
 }
-function resolveKey(name,parentName){
-  if(DB[name])return name;
-  if(DB[parentName])return parentName;
-  const n=name.replace(/^.*:/,'');
-  if(DB[n])return n;
-  for(const k in DB){
-    if(k.toLowerCase()===name.toLowerCase())return k;
+function resolveKey(obj){
+  for(let o=obj;o&&o!==root;o=o.parent){
+    const k=matchName(normName(o.name));
+    if(k)return k;
   }
-  if(/bract/i.test(name))return 'Epicalyx_Bract_01';
-  if(/sepal/i.test(name))return 'Sepal_01';
-  if(/epicalyx/i.test(name))return 'Epicalyx';
-  if(/calyx/i.test(name))return 'Calyx';
-  if(/corolla/i.test(name))return 'Corolla';
-  if(/androecium|stamen/i.test(name))return 'Androecium';
-  if(/gynoecium|pistil/i.test(name))return 'Gynoecium';
-  if(/longitudinal/i.test(name))return 'Ovary_Longitudinal_Section';
-  if(/transverse/i.test(name))return 'Ovary_Transverse_Section';
-  if(/root|receptacle/i.test(name))return 'Hibiscus_Flower_Root';
   return null;
 }
 
-/* ===== 8. FALLBACK PROCEDURAL FLOWER ===== */
-function buildFallbackFlower(){
-  const g=new THREE.Group();
-  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,1.2,16),matFor('Hibiscus_Flower_Root'));
-  stem.position.y=-.9;stem.name='Hibiscus_Flower_Root';g.add(stem);
-  const rec=new THREE.Mesh(new THREE.SphereGeometry(.16,20,16),matFor('Hibiscus_Flower_Root'));
-  rec.position.y=-.3;rec.scale.y=.6;rec.name='Hibiscus_Flower_Root';g.add(rec);
-  for(let i=0;i<7;i++){
-    const a=i/7*Math.PI*2;
-    const b=new THREE.Mesh(new THREE.ConeGeometry(.045,.28,8),matFor('Epicalyx'));
-    b.position.set(Math.cos(a)*.24,-.26,Math.sin(a)*.24);
-    b.rotation.z=Math.cos(a)*.6;b.rotation.x=-Math.sin(a)*.6;
-    b.name='Epicalyx_Bract_0'+(i+1);g.add(b);
-  }
-  for(let i=0;i<5;i++){
-    const a=i/5*Math.PI*2;
-    const s=new THREE.Mesh(new THREE.ConeGeometry(.11,.4,10),matFor('Calyx'));
-    s.position.set(Math.cos(a)*.2,-.12,Math.sin(a)*.2);
-    s.rotation.z=Math.cos(a)*.45;s.rotation.x=-Math.sin(a)*.45;
-    s.name='Sepal_0'+(i+1);g.add(s);
-  }
-  for(let i=0;i<5;i++){
-    const a=i/5*Math.PI*2;
-    const p=new THREE.Mesh(new THREE.SphereGeometry(.42,24,16),matFor('Corolla'));
-    p.scale.set(1,.08,.55);
-    p.position.set(Math.cos(a)*.34,.12,Math.sin(a)*.34);
-    p.rotation.y=-a;
-    p.rotation.z=.35;
-    p.name='Corolla_Petal_'+(i+1);
-    g.add(p);
-  }
-  const col=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.75,16),matFor('Androecium'));
-  col.position.y=.42;col.name='Androecium';g.add(col);
-  for(let i=0;i<20;i++){
-    const a=i/20*Math.PI*2, y=.25+ (i%5)*.09;
-    const an=new THREE.Mesh(new THREE.SphereGeometry(.022,10,8),matFor('Androecium'));
-    an.position.set(Math.cos(a)*.06,y,Math.sin(a)*.06);
-    an.name='Androecium';g.add(an);
-  }
-  const style=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.25,10),matFor('Gynoecium'));
-  style.position.y=1.0;style.name='Gynoecium';g.add(style);
-  for(let i=0;i<5;i++){
-    const a=i/5*Math.PI*2;
-    const st=new THREE.Mesh(new THREE.SphereGeometry(.03,10,8),matFor('Gynoecium'));
-    st.position.set(Math.cos(a)*.05,1.14,Math.sin(a)*.05);
-    st.name='Gynoecium';g.add(st);
-  }
-  const ov=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),matFor('Ovary'));
-  ov.position.y=.05;ov.name='Ovary_Longitudinal_Section';g.add(ov);
-  g.position.y=.25;
-  return g;
+/* মডেলে নিজস্ব রঙ না থাকলে অংশ অনুযায়ী রঙ */
+const PART_COLORS={receptacle:0x6B8E23,epicalyx:0x2E7D32,calyx:0x558B2F,corolla:0xD81B3C,androecium:0xF4B400,gynoecium:0x9C1B4B,ovary:0xA5C663};
+function paint(mesh,key){
+  const list=[].concat(mesh.material).map(src=>{
+    const m=src.clone();
+    m.side=THREE.DoubleSide;
+    if('metalness' in m){m.metalness=0;m.roughness=.65;}
+    if(m.map&&!m.map.image)m.map=null;
+    const c=m.color;
+    const grey=c&&Math.max(c.r,c.g,c.b)-Math.min(c.r,c.g,c.b)<.05;
+    if(grey&&!m.map&&!m.vertexColors){
+      c.setHex(PART_COLORS[key&&DB[key].grp]||0x7CB342).convertSRGBToLinear();
+    }
+    m.needsUpdate=true;
+    return m;
+  });
+  mesh.material=Array.isArray(mesh.material)?list:list[0];
+}
+function registerMeshes(obj){
+  obj.updateMatrixWorld(true);
+  findClusters(obj);
+  const center=flowerBox.getCenter(new THREE.Vector3());
+  const size=flowerBox.getSize(new THREE.Vector3());
+  const dist=(Math.max(size.x,size.y,size.z)||1)*.25;
+  obj.traverse(o=>{
+    if(!o.isMesh)return;
+    o.userData.dbKey=resolveKey(o);
+    paint(o,o.userData.dbKey);
+    o.userData.basePos=o.position.clone();
+    const c=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+    const dir=c.clone().sub(center);
+    if(dir.length()<dist*.01)dir.set(0,1,0);
+    const end=c.clone().addScaledVector(dir.normalize(),dist);
+    o.userData.offset=flowerBox.containsPoint(c)
+      ?o.parent.worldToLocal(end).sub(o.parent.worldToLocal(c))
+      :new THREE.Vector3();
+    pickables.push(o);
+  });
 }
 
-/* ===== 9. LOAD MODEL ===== */
-const loadingEl=$('loading'),loadBar=$('loadBar'),loadText=$('loadText'),statusPill=$('statusPill');
+/* ===== 8. LOAD MODEL (shudhu apnar GLB) ===== */
+const loadingEl=$('loading'),loadingCard=$('loadingCard'),errorBox=$('errorBox'),errorMsg=$('errorMsg');
+const loadBar=$('loadBar'),loadText=$('loadText'),statusPill=$('statusPill');
 function setProgress(p,txt){loadBar.style.width=Math.round(p*100)+'%';if(txt)loadText.textContent=txt}
 function finishLoading(){
   loadingEl.style.display='none';
-  statusPill.classList.remove('load');statusPill.classList.add('ok');
-  statusPill.innerHTML=`<i class="fas fa-check-circle"></i><span>${T('loaded')}</span>`;
+  setStatus('ok');
 }
-function startWithFallback(){
-  modelRoot=buildFallbackFlower();
-  root.add(modelRoot);
-  registerMeshes(modelRoot);
-  fitCamera();
-  setProgress(1,'Demo model');finishLoading();
+let status='load';
+function setStatus(st){
+  status=st;
+  const icon={load:'fa-spinner fa-spin',ok:'fa-check-circle',error:'fa-triangle-exclamation'}[st];
+  const key={load:'loading',ok:'loaded',error:'errorTitle'}[st];
+  statusPill.className='pill '+(st==='error'?'load':st);
+  statusPill.innerHTML=`<i class="fas ${icon}"></i><span>${T(key)}</span>`;
 }
-function fitCamera(){
-  const box=new THREE.Box3().setFromObject(root);
+/* কাছাকাছি থাকা অংশগুলো একেক গুচ্ছ; সবচেয়ে বড় গুচ্ছটি ফুল */
+let flowerBox=new THREE.Box3(), sectionBox=new THREE.Box3(), viewingSection=false;
+function findClusters(obj){
+  const all=new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
+  const gap=Math.max(all.x,all.y,all.z)*.02;
+  let groups=[];
+  obj.traverse(o=>{
+    if(!o.isMesh)return;
+    const box=new THREE.Box3().setFromObject(o);
+    const near=box.clone().expandByScalar(gap);
+    const hit=groups.filter(g=>g.parts.some(p=>p.intersectsBox(near)));
+    const merged={box:box.clone(),parts:[box]};
+    hit.forEach(g=>{merged.box.union(g.box);merged.parts.push(...g.parts);});
+    groups=groups.filter(g=>!hit.includes(g));
+    groups.push(merged);
+  });
+  const span=g=>g.box.getSize(new THREE.Vector3()).length();
+  groups.sort((x,y)=>span(y)-span(x));
+  flowerBox=groups.length?groups[0].box:new THREE.Box3();
+  sectionBox=new THREE.Box3();
+  groups.slice(1).forEach(g=>sectionBox.union(g.box));
+}
+function fitCamera(section=false){
+  viewingSection=section&&!sectionBox.isEmpty();
+  const box=viewingSection?sectionBox:flowerBox;
+  if(box.isEmpty())return;
   const size=box.getSize(new THREE.Vector3());
   const c=box.getCenter(new THREE.Vector3());
   const maxDim=Math.max(size.x,size.y,size.z)||1;
-  const dist=maxDim*2.2;
+  const dist=maxDim*1.8/Math.min(1,camera.aspect);
   controls.target.copy(c);
-  camera.position.set(c.x+dist*.25,c.y+dist*.18,c.z+dist);
-  camera.near=maxDim/100;camera.far=maxDim*100;camera.updateProjectionMatrix();
+  camera.position.set(c.x+dist*.2,c.y+dist*.15,c.z+dist);
+  camera.near=Math.max(maxDim/1000,.001);camera.far=maxDim*100;camera.updateProjectionMatrix();
+  controls.minDistance=maxDim*.15;controls.maxDistance=maxDim*12;
   controls.update();
+}
+function focusView(section){
+  if(modelRoot&&section!==viewingSection)fitCamera(section);
 }
 
 const loader=new THREE.GLTFLoader();
-loader.load(MODEL_URL,
-  gltf=>{
-    modelRoot=gltf.scene;
-    root.add(modelRoot);
-    registerMeshes(modelRoot);
-    fitCamera();
-    setProgress(1);finishLoading();
-  },
-  xhr=>{
-    if(xhr.total)setProgress(xhr.loaded/xhr.total);
-  },
-  err=>{
-    console.warn('GLB load failed, using fallback:',err);
-    startWithFallback();
-  }
-);
+function loadModel(){
+  errorBox.style.display='none';
+  loadingCard.style.display='block';
+  loadingEl.style.display='grid';
+  loadBar.style.width='0%';
+  loadText.textContent=T('loadingSub');
+  setStatus('load');
 
-/* ===== 10. HIGHLIGHT / PICKING ===== */
+  // পুরনো মডেল থাকলে সরান
+  if(modelRoot){
+    root.remove(modelRoot);
+    modelRoot.traverse(o=>{if(o.isMesh){const i=pickables.indexOf(o);if(i>=0)pickables.splice(i,1);}});
+    modelRoot=null;
+  }
+
+  loader.load(MODEL_URL,
+    gltf=>{
+      modelRoot=gltf.scene;
+      root.add(modelRoot);
+      registerMeshes(modelRoot);
+      fitCamera();
+      setProgress(1);
+      finishLoading();
+      exploded=false;btnExplode.classList.remove('active');
+      if(selectedKey)selectKey(selectedKey);
+      else if(selectedGroup)selectGroup(selectedGroup);
+    },
+    xhr=>{
+      if(xhr.total)setProgress(xhr.loaded/xhr.total);
+    },
+    err=>{
+      console.error('GLB load failed:',err);
+      loadingCard.style.display='none';
+      errorBox.style.display='block';
+      errorMsg.textContent=T('errorSub');
+      setStatus('error');
+    }
+  );
+}
+$('btnRetry').onclick=loadModel;
+
+/* ===== 9. HIGHLIGHT / PICKING ===== */
 let highlighted=[];
 function clearHighlight(){
   highlighted.forEach(o=>{
-    if(o.userData.__hlMat){o.material=o.userData.__origMat;delete o.userData.__hlMat}
+    if(o.userData.__hlMat){[].concat(o.userData.__hlMat).forEach(m=>m.dispose());o.material=o.userData.__origMat;delete o.userData.__hlMat}
   });
   highlighted=[];
   $('selIndicator').classList.remove('show');
@@ -688,9 +698,12 @@ function highlightList(objs){
   clearHighlight();
   objs.forEach(o=>{
     o.userData.__origMat=o.material;
-    const m=o.material.clone();
-    m.emissive=new THREE.Color(0x0A84FF);
-    m.emissiveIntensity=.55;
+    const list=[].concat(o.material).map(src=>{
+      const m=src.clone();
+      if(m.emissive){m.emissive.setHex(0x0A84FF);m.emissiveIntensity=.35;}
+      return m;
+    });
+    const m=Array.isArray(o.material)?list:list[0];
     o.material=m;o.userData.__hlMat=m;
     highlighted.push(o);
   });
@@ -743,13 +756,11 @@ canvas.addEventListener('pointerup',e=>{
   pointerDown=false;
   if(moved)return;
   const o=pickAt(e);
-  if(o&&o.userData.dbKey){
-    selectKey(o.userData.dbKey);
-  }
+  if(o&&o.userData.dbKey){selectKey(o.userData.dbKey);}
 });
 window.addEventListener('pointerup',()=>{pointerDown=false});
 
-/* ===== 11. CONTROLS ===== */
+/* ===== 10. CONTROLS ===== */
 let autoRotate=false,exploded=false;
 const btnRotate=$('btnRotate'),btnReset=$('btnReset'),btnZoomIn=$('btnZoomIn'),btnZoomOut=$('btnZoomOut'),btnExplode=$('btnExplode'),btnFullscreen=$('btnFullscreen'),btnFsClose=$('fsClose');
 
@@ -762,14 +773,13 @@ btnRotate.onclick=()=>{
 btnReset.onclick=()=>{
   autoRotate=false;controls.autoRotate=false;btnRotate.classList.remove('active');
   exploded=false;btnExplode.classList.remove('active');
-  root.children.forEach(c=>{if(c.userData.basePos)c.position.copy(c.userData.basePos)});
-  if(modelRoot)modelRoot.traverse(o=>{if(o.userData.basePos){o.position.copy(o.userData.basePos);o.scale.copy(o.userData.baseScale||o.scale)}});
+  if(modelRoot)modelRoot.traverse(o=>{if(o.isMesh&&o.userData.basePos){o.position.copy(o.userData.basePos);}});
   fitCamera();
 };
 function zoom(f){
   const dir=camera.position.clone().sub(controls.target);
   const len=dir.length();
-  const nl=THREE.MathUtils.clamp(len*f,.5,12);
+  const nl=THREE.MathUtils.clamp(len*f,controls.minDistance,controls.maxDistance);
   camera.position.copy(controls.target).add(dir.setLength(nl));
 }
 btnZoomIn.onclick=()=>zoom(.82);
@@ -778,12 +788,9 @@ btnExplode.onclick=()=>{
   exploded=!exploded;
   btnExplode.classList.toggle('active',exploded);
   if(!modelRoot)return;
-  modelRoot.traverse(o=>{
-    if(o.isMesh&&o.userData.basePos){
-      const dir=o.userData.basePos.clone().normalize();
-      if(dir.lengthSq()<1e-4)dir.set(0,1,0);
-      o.position.copy(o.userData.basePos).addScaledVector(dir,exploded?.22:0);
-    }
+  pickables.forEach(o=>{
+    o.position.copy(o.userData.basePos);
+    if(exploded)o.position.add(o.userData.offset);
   });
 };
 function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement||viewer.classList.contains('fs-fallback'))}
@@ -801,24 +808,16 @@ function exitFs(){
 }
 btnFullscreen.onclick=()=>{isFs()?exitFs():enterFs()};
 btnFsClose.onclick=exitFs;
-document.addEventListener('fullscreenchange',()=>{
-  viewer.classList.toggle('is-fs',!!document.fullscreenElement);
-  resize();
-});
-document.addEventListener('webkitfullscreenchange',()=>{
-  viewer.classList.toggle('is-fs',!!document.webkitFullscreenElement);
-  resize();
-});
+document.addEventListener('fullscreenchange',()=>{viewer.classList.toggle('is-fs',!!document.fullscreenElement);resize();});
+document.addEventListener('webkitfullscreenchange',()=>{viewer.classList.toggle('is-fs',!!document.webkitFullscreenElement);resize();});
 
-/* ===== 12. RESIZE & LOOP ===== */
+/* ===== 11. RESIZE & LOOP ===== */
 function resize(){
   const w=canvas.clientWidth||1,h=canvas.clientHeight||1;
   renderer.setSize(w,h,false);
   camera.aspect=w/h;camera.updateProjectionMatrix();
 }
-if(window.ResizeObserver){
-  new ResizeObserver(resize).observe(viewer);
-}
+if(window.ResizeObserver){new ResizeObserver(resize).observe(viewer);}
 window.addEventListener('resize',resize);
 window.addEventListener('orientationchange',()=>setTimeout(resize,200));
 
@@ -831,7 +830,7 @@ function animate(now){
 }
 requestAnimationFrame(animate);
 
-/* ===== 13. LANGUAGE SWITCH ===== */
+/* ===== 12. LANGUAGE SWITCH ===== */
 document.querySelectorAll('.lang-btn').forEach(b=>{
   b.onclick=()=>{
     LANG=b.dataset.lang;
@@ -843,15 +842,15 @@ document.querySelectorAll('.lang-btn').forEach(b=>{
       const k=el.dataset.i18n;
       if(UI[LANG][k])el.textContent=UI[LANG][k];
     });
-    renderChips();
     if(selectedKey)selectKey(selectedKey);
     else if(selectedGroup)selectGroup(selectedGroup);
     else showOverview();
-    statusPill.innerHTML=`<i class="fas fa-check-circle"></i><span>${T('loaded')}</span>`;
+    setStatus(status);
+    if(status==='error')errorMsg.textContent=T('errorSub');
   };
 });
 
-/* ===== 14. BOOT ===== */
+/* ===== 13. BOOT ===== */
 document.body.classList.toggle('lang-bn',LANG==='bn');
 document.documentElement.lang=LANG;
 document.querySelectorAll('.lang-btn').forEach(x=>x.classList.toggle('active',x.dataset.lang===LANG));
@@ -861,8 +860,8 @@ document.querySelectorAll('[data-i18n]').forEach(el=>{
 });
 renderChips();
 showOverview();
-setProgress(.05,T('loadingSub'));
 setTimeout(resize,50);
+loadModel();
 </script>
 </body>
 </html>
