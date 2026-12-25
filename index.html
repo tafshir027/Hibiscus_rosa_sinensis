@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hibiscus rosa-sinensis 3D Anatomy</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --paper:#F4F5F7;--paper2:#fff;--ink:#111827;--ink2:#374151;--muted:#6B7280;--line:#E5E7EB;
+  --indigo:#0F6E6A;--red:#C62F3B;--red2:#C62F3B;
+  --grad-brand:linear-gradient(#0F6E6A,#0F6E6A);
+  --grad-red:linear-gradient(#C62F3B,#C62F3B);
+  --grad-soft:#fff;--radius:10px;
+  --shadow-sm:0 1px 2px rgba(17,24,39,.06),0 1px 3px rgba(17,24,39,.08);
+  --shadow-md:0 4px 14px rgba(17,24,39,.08);
+  --shadow-lg:0 10px 30px rgba(17,50,70,.09);
+  --shadow-xl:0 26px 52px rgba(0,0,0,.35);
+  --t:.25s cubic-bezier(.4,0,.2,1);
+  --font-bn:'Hind Siliguri',system-ui,sans-serif;
+  --font-en:'Inter',system-ui,sans-serif;
+}
+html,body{height:100%;overflow:hidden;min-height:0;width:100%}
+body{
+  font-family:var(--font-en);
+  background:linear-gradient(160deg,#EAF2F4,#F7F4EF);
+  color:var(--ink);display:flex;flex-direction:column;height:100dvh;
+}
+body.lang-bn{font-family:var(--font-bn)}
+
+/* ---------- TOPBAR ---------- */
+.topbar{position:static;flex:none;background:#fff;border-bottom:1px solid var(--line);z-index:500}
+.topbar-inner{max-width:none;height:60px;padding:0 16px;display:flex;align-items:center;gap:14px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-icon{width:36px;height:36px;border-radius:8px;background:var(--grad-brand);display:grid;place-items:center;color:#fff;font-size:1rem;flex-shrink:0}
+.brand-text{min-width:0}
+.brand-title{font-size:1rem;font-weight:700;color:var(--ink);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub{font-size:.72rem;color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang-switch{display:inline-flex;background:var(--paper);border-radius:10px;padding:3px;border:1px solid var(--line);flex-shrink:0}
+.lang-btn{border:none;background:transparent;padding:7px 14px;border-radius:8px;font-weight:600;font-size:.82rem;color:var(--muted);cursor:pointer;transition:var(--t);font-family:inherit}
+.lang-btn.active{background:#fff;color:var(--indigo);box-shadow:var(--shadow-sm)}
+
+/* ---------- LAYOUT ---------- */
+.wrap{flex:1;min-height:0;width:100%;padding:10px}
+.grid{
+  height:100%;display:grid;
+  grid-template-columns:210px minmax(0,1fr) 380px;
+  grid-template-rows:minmax(0,1fr);
+  gap:10px;align-items:stretch;
+}
+.rail,.viewer,.panel{height:auto;min-height:0;border-radius:16px}
+.rail,.panel{border:1px solid #fff;box-shadow:var(--shadow-lg);background:#fff}
+.rail{overflow:hidden;display:flex;padding:8px}
+.chips{width:100%;display:grid;grid-template-columns:1fr;grid-template-rows:repeat(7,minmax(0,1fr));overflow:hidden;gap:2px}
+.chip{
+  min-width:0;min-height:0;padding:2px 8px;display:flex;flex-direction:row;align-items:center;
+  gap:10px;text-align:left;background:none;border:0;border-radius:7px;cursor:pointer;
+  transition:var(--t);color:var(--ink);
+}
+.chip:hover{background:var(--paper)}
+.chip.active{background:#E7F2F1;box-shadow:inset 3px 0 0 var(--indigo)}
+.chip .ico,.chip.active .ico{
+  width:30px;height:30px;flex:none;border-radius:7px;background:var(--paper);
+  color:var(--indigo);display:grid;place-items:center;font-size:.85rem
+}
+.chip.active .ico{background:var(--grad-red);color:#fff}
+.chip b{font-size:.82rem;font-weight:600;line-height:1.2;color:var(--ink)}
+.chip span{display:none}
+
+/* ---------- VIEWER ---------- */
+.viewer{
+  background:radial-gradient(ellipse at 50% 40%,#24485A,#0B1822 72%);
+  border:0;box-shadow:none;overflow:hidden;position:relative;contain:layout paint;
+  transition:var(--t);
+}
+#canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none;position:relative;z-index:2}
+#canvas:active{cursor:grabbing}
+.viewer::after{display:none}
+.viewer-badge{position:absolute;top:12px;left:12px;z-index:20;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.viewer .pill{
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);color:#E5E7EB;
+  border-radius:20px;padding:6px 12px;font-size:.76rem;font-weight:600;box-shadow:none;
+  display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(8px);pointer-events:auto
+}
+.pill.ok{color:#A7F3D0;background:rgba(4,120,87,.35);border-color:rgba(167,243,208,.35)}
+.pill.load{color:#FDE68A;background:rgba(180,83,9,.3);border-color:rgba(253,230,138,.3)}
+
+.sel-indicator{
+  position:absolute;top:12px;right:12px;z-index:25;display:none;align-items:center;gap:8px;
+  background:rgba(10,132,255,.2);border:1px solid #5AB0FF;color:#E3F1FF;
+  padding:7px 13px;border-radius:20px;font-size:.76rem;font-weight:700;
+  backdrop-filter:blur(10px);box-shadow:none;max-width:60%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.sel-indicator.show{display:inline-flex}
+.sel-indicator .dot{width:9px;height:9px;border-radius:50%;background:#0A84FF;box-shadow:0 0 10px #0A84FF;animation:pulseDot 1.4s infinite;flex-shrink:0}
+@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.55}}
+@media(max-width:600px){.sel-indicator{top:48px;right:10px;font-size:.68rem;padding:6px 10px}}
+
+.controls{
+  position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;
+  gap:2px;padding:4px;border-radius:10px;background:#fff;border:0;
+  box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:30;
+  max-height:calc(100% - 64px);height:max-content;width:auto
+}
+.ctrl{width:40px;height:36px;border-radius:7px;border:none;cursor:pointer;background:none;color:var(--ink2);font-size:1rem;display:grid;place-items:center;transition:var(--t);flex-shrink:0}
+.ctrl:hover{background:var(--paper);color:var(--ink);transform:none;box-shadow:none}
+.ctrl:active{transform:scale(.94)}
+.ctrl.active{background:var(--indigo);color:#fff;box-shadow:none}
+@media(max-width:600px){
+  .controls{bottom:8px;top:auto;left:50%;transform:translateX(-50%);flex-direction:row;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 12px)}
+  .ctrl{width:40px;height:40px}
+}
+
+.tooltip{
+  position:absolute;z-index:40;pointer-events:none;opacity:0;transform:translateY(4px);
+  transition:opacity .15s,transform .15s;background:#FFF8EC;color:#1B1F3B;
+  padding:7px 12px;border-radius:9px;font-size:.82rem;font-weight:700;
+  box-shadow:0 12px 30px rgba(0,0,0,.45);max-width:240px;line-height:1.35;border:1px solid #F3D9A4
+}
+.tooltip.show{opacity:1;transform:translateY(0)}
+.tooltip::after{content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#FFF8EC;border-bottom:none}
+
+.loading{position:absolute;inset:0;display:grid;place-items:center;z-index:50;background:rgba(11,16,36,.88);backdrop-filter:blur(6px);color:#E8EAF6}
+.loading-card{text-align:center;padding:28px}
+.spinner{width:52px;height:52px;border-radius:50%;border:4px solid rgba(255,255,255,.15);border-top-color:#FBBF24;animation:spin 1s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-card h3{font-size:1.05rem;font-weight:700;color:#fff}
+.loading-card p{font-size:.82rem;color:#B6BCE0;margin-top:4px}
+.bar{width:100%;height:4px;background:rgba(255,255,255,.14);border-radius:4px;overflow:hidden;margin-top:14px;min-width:240px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(135deg,#F59E0B,#F43F5E);transition:width .25s}
+
+/* ---------- PANEL ---------- */
+.panel{display:flex;flex-direction:column;overflow:hidden}
+.panel-head{flex:none;padding:12px 16px;background:linear-gradient(120deg,#0F6E6A,#174A63);border:0;display:flex;align-items:flex-start;gap:12px}
+.panel-ico{display:none}
+.panel-head h2,.panel-head .en{color:#fff}
+.panel-head h2{font-size:1.1rem;font-weight:700;line-height:1.3;word-break:break-word}
+.panel-head .en{font-size:.78rem;font-weight:500;margin-top:2px;opacity:.85}
+.panel-body{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:10px 16px;flex:1}
+#detail{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.detail-title{font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:8px;padding-bottom:10px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.detail-title i,.more h4{color:var(--indigo)}
+.detail-title .badge{margin-left:auto;font-size:.68rem;font-weight:600;padding:3px 9px;border-radius:20px;background:#E7F2F1;color:#0F6E6A;border:1px solid #BFE3E0;white-space:nowrap}
+.detail p{font-size:.9rem;color:var(--ink2);line-height:1.8;text-align:left;margin:0}
+.facts{list-style:none;display:flex;flex-direction:column;gap:0;margin:0}
+.facts li{font-size:.87rem;color:var(--ink2);background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 0 9px 18px;position:relative;line-height:1.55}
+.facts li::before{content:'•';position:absolute;left:2px;top:9px;color:var(--indigo);font-weight:700}
+.facts li:last-child{border-bottom:none}
+.more{margin-bottom:8px}
+.more h4{font-size:.92rem;margin:10px 0 4px}
+.more p{font-size:.88rem;color:var(--ink2);line-height:1.75}
+.group-tag{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;font-weight:600;background:#E7F2F1;color:#0F6E6A;border:1px solid #BFE3E0;padding:5px 11px;border-radius:20px}
+
+.tabs{display:flex;gap:4px;background:#F1F4F6;padding:3px;border-radius:9px;flex:none}
+.tabs button{border:0;background:none;font:600 .8rem inherit;font-family:inherit;padding:6px;border-radius:7px;cursor:pointer;color:var(--muted);flex:1}
+.tabs button.on{background:#fff;color:var(--indigo);box-shadow:var(--shadow-sm)}
+.book{flex:1;min-height:0;overflow:hidden}
+.flow{height:100%;column-gap:24px;column-fill:auto;font-size:.9rem}
+.flow p{margin:0 0 8px;font-size:inherit;orphans:2;widows:2}
+.flow li{break-inside:avoid}
+.flow .facts,.flow .more{display:block;margin:0;border:0;padding-top:0}
+.pager{flex:none;display:flex;justify-content:center;align-items:center;gap:14px;font-size:.8rem;padding-top:6px}
+.pager button{background:#F1F4F6;border:0;border-radius:7px;width:44px;padding:6px;color:var(--ink);font:600 .8rem inherit;cursor:pointer}
+.pager button:disabled{opacity:.35;cursor:default}
+
+.fs-close-btn{
+  position:absolute;top:14px;right:14px;z-index:60;display:none;place-items:center;
+  width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(20,26,53,.85);color:#fff;font-size:1.05rem;cursor:pointer;
+  backdrop-filter:blur(10px);box-shadow:0 8px 20px rgba(0,0,0,.4);transition:var(--t);
+}
+.fs-close-btn:hover{background:var(--grad-red);border-color:transparent}
+.viewer:fullscreen,.viewer:-webkit-full-screen,.viewer.fs-fallback{
+  position:fixed;inset:0;width:100vw;height:100dvh;border-radius:0;border:none;z-index:9000;margin:0;order:0
+}
+.viewer:fullscreen #canvas,.viewer:-webkit-full-screen #canvas,.viewer.fs-fallback #canvas{width:100%;height:100%}
+.viewer.fs-fallback .fs-close-btn{display:grid}
+.viewer.is-fs .viewer-badge{top:14px;left:14px}
+
+.footer{display:none}
+.lang-btn:focus-visible,.ctrl:focus-visible,.chip:focus-visible{outline:3px solid #F2B84B}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:1100px){
+  .wrap{padding:6px}
+  .grid{gap:6px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) auto minmax(0,1fr)}
+  .viewer{order:1;height:auto;min-height:0}
+  .rail{order:2;padding:4px}
+  .chips{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto}
+  .chip{flex-direction:column;gap:2px;padding:4px 1px;text-align:center}
+  .chip .ico,.chip.active .ico{width:22px;height:22px;font-size:.7rem}
+  .chip b{font-size:.62rem}
+  .chip.active{box-shadow:none}
+  .topbar-inner{height:48px}
+  .panel{order:3}
+  .panel-head{padding:6px 12px}
+  .panel-head .en{display:none}
+  .panel-body{padding:6px 12px}
+  .ctrl{width:32px;height:32px}
+}
+@media(max-width:600px){
+  .wrap{padding:8px}.grid{gap:8px}
+  .brand-sub{display:none}.brand-title{font-size:.95rem}
+  .lang-btn{padding:6px 11px;font-size:.78rem}
+  .panel-body{overflow:visible}
+}
+@media(orientation:landscape) and (max-height:560px){
+  .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .viewer{grid-row:1/3}.rail{order:0}.panel{order:1}
+  .topbar{display:none}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-icon"><i class="fas fa-seedling"></i></div>
+      <div class="brand-text">
+        <div class="brand-title" data-i18n="brandTitle">Hibiscus Flower 3D Anatomy</div>
+        <div class="brand-sub" data-i18n="brandSub">Interactive Botanical Viewer</div>
+      </div>
+    </div>
+    <div class="lang-switch">
+      <button class="lang-btn active" data-lang="en">English</button>
+      <button class="lang-btn" data-lang="bn">বাংলা</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="grid">
+    <nav class="rail"><div class="chips" id="chips"></div></nav>
+
+    <div class="viewer" id="viewer">
+      <canvas id="canvas"></canvas>
+      <div class="viewer-badge">
+        <div class="pill"><i class="fas fa-eye"></i><span data-i18n="viewerPill">Interactive Viewer</span></div>
+        <div class="pill load" id="statusPill"><i class="fas fa-spinner fa-spin"></i><span data-i18n="loading">Loading...</span></div>
+      </div>
+      <div class="sel-indicator" id="selIndicator">
+        <span class="dot"></span><span id="selIndicatorText"></span>
+      </div>
+      <button class="fs-close-btn" id="fsClose" title="Exit Fullscreen"><i class="fas fa-compress"></i></button>
+      <div class="tooltip" id="tooltip"></div>
+      <div class="controls">
+        <button class="ctrl" id="btnRotate" title="Rotate"><i class="fas fa-sync-alt"></i></button>
+        <button class="ctrl" id="btnReset" title="Reset"><i class="fas fa-house"></i></button>
+        <button class="ctrl" id="btnZoomIn" title="Zoom In"><i class="fas fa-magnifying-glass-plus"></i></button>
+        <button class="ctrl" id="btnZoomOut" title="Zoom Out"><i class="fas fa-magnifying-glass-minus"></i></button>
+        <button class="ctrl" id="btnExplode" title="Explode"><i class="fas fa-up-right-and-down-left-from-center"></i></button>
+        <button class="ctrl" id="btnFullscreen" title="Fullscreen"><i class="fas fa-expand"></i></button>
+      </div>
+      <div class="loading" id="loading">
+        <div class="loading-card">
+          <div class="spinner"></div>
+          <h3 data-i18n="loadingTitle">Loading flower 3D model</h3>
+          <p id="loadText" data-i18n="loadingSub">Preparing...</p>
+          <div class="bar"><i id="loadBar"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div style="min-width:0">
+          <h2 id="panelTitle" data-i18n="panelTitle">Flower Overview</h2>
+          <div class="en" id="panelEn"></div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div id="detail"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+/* ===== 1. UI STRINGS ===== */
+const UI={
+  bn:{
+    brandTitle:'জবা ফুলের ৩ডি অ্যানাটমি',brandSub:'ইন্টারেক্টিভ বোটানিক্যাল ভিউয়ার',
+    heroTitle:'জবা ফুলের ৩ডি অ্যানাটমি',heroSub:'কোনো অংশের ওপর হোভার করলে নাম দেখাবে, ক্লিক করলে বিস্তারিত তথ্য পাবেন',
+    viewerPill:'ইন্টারেক্টিভ ভিউয়ার',loading:'লোডিং...',loadingTitle:'ফুলের ৩ডি মডেল লোড হচ্ছে',
+    loadingSub:'প্রস্তুত হচ্ছে...',panelTitle:'জবা ফুলের পরিচিতি',
+    loaded:'মডেল লোডেড',errorTitle:'লোডিং ত্রুটি',errorSub:'Hibiscus.glb লোড করা যায়নি',
+    retry:'আবার চেষ্টা করুন',desc:'বিস্তারিত বর্ণনা',facts:'গুরুত্বপূর্ণ তথ্য',group:'শ্রেণি',
+    selected:'নির্বাচিত',selectedGroup:'নির্বাচিত শ্রেণি',
+    defaultTitle:'জবা ফুলের পরিচিতি',
+    defaultDesc:'Hibiscus rosa-sinensis (জবা বা China rose) মালভেসি (Malvaceae) পরিবারের একটি সপুষ্পক উদ্ভিদ। এর ফুলের গঠনে পাঁচটি বৃতি (sepal), পাঁচটি পাপড়ি (corolla), অসংখ্য যুক্ত পুংকেশর নিয়ে গঠিত একটি পুংস্তম্ভ (staminal column) এবং পাঁচটি গর্ভপত্রযুক্ত গর্ভাশয় (ovary) থাকে। ফুলটি পরাগায়নে সাহায্য করে এবং এর গর্ভাশয়ের ভেতরে বীজ তৈরি হয়।',
+    defaultFacts:['পরিবার: Malvaceae','বৃতি (Calyx): ৫টি সিপাল','দলমণ্ডল (Corolla): ৫টি পাপড়ি','পুংকেশর: অসংখ্য, মিশ্রিত (monadelphous)','গর্ভাশয়: ৫টি গর্ভপত্র, বহুকোষী','ঔষধি ও শোভাময় উভয় উদ্দেশ্যে ব্যবহৃত'],
+    groups:{receptacle:'পুষ্পাধার ও মূল',epicalyx:'উপবৃতি (Epicalyx)',calyx:'বৃতি (Calyx)',corolla:'দলমণ্ডল (Corolla)',androecium:'পুংস্তবক (Androecium)',gynoecium:'স্ত্রীস্তবক (Gynoecium)',ovary:'গর্ভাশয়ের অন্তর্গঠন'}
+  },
+  en:{
+    brandTitle:'Hibiscus Flower 3D Anatomy',brandSub:'Interactive Botanical Viewer',
+    heroTitle:'Hibiscus rosa-sinensis 3D Anatomy',heroSub:'Hover a floral part to see its name, click for full details',
+    viewerPill:'Interactive Viewer',loading:'Loading...',loadingTitle:'Loading flower 3D model',
+    loadingSub:'Preparing...',panelTitle:'Flower Overview',
+    loaded:'Model Loaded',errorTitle:'Loading Error',errorSub:'Failed to load Hibiscus.glb',
+    retry:'Try Again',desc:'Detailed Description',facts:'Key Facts',group:'Group',
+    selected:'Selected',selectedGroup:'Selected Group',
+    defaultTitle:'Hibiscus Flower Overview',
+    defaultDesc:'Hibiscus rosa-sinensis (China rose) is a flowering plant in the family Malvaceae. The flower consists of five sepals, five petals, numerous fused stamens forming a staminal column, and a five-carpellate ovary. The flower aids pollination, and seeds develop inside the ovary.',
+    defaultFacts:['Family: Malvaceae','Calyx: 5 sepals','Corolla: 5 petals','Stamens: numerous, monadelphous','Ovary: 5 carpels, multilocular','Used for ornamental and medicinal purposes'],
+    groups:{receptacle:'Receptacle & Base',epicalyx:'Epicalyx',calyx:'Calyx (Sepals)',corolla:'Corolla (Petals)',androecium:'Androecium (Stamens)',gynoecium:'Gynoecium (Pistil)',ovary:'Ovary Internal Anatomy'}
+  }
+};
+let LANG=localStorage.getItem('hib_lang')||'en';
+
+/* ===== 2. FLORAL DB ===== */
+const DB={};
+function add(key,grp,bnName,bnDesc,bnFacts,enName,enDesc,enFacts){
+  DB[key]={grp,bn:{name:bnName,desc:bnDesc,facts:bnFacts||[]},en:{name:enName,desc:enDesc,facts:enFacts||[]}};
+}
+
+/* 1. Receptacle */
+add('Hibiscus_Flower_Root','receptacle',
+'পুষ্পাধার ও মূল (Receptacle / Flower Base)',
+'ফুলের সব অংশ যে পুষ্পাধারের ওপর বসে থাকে তার ভিত্তি। এটি পুষ্প stalk (pedicel)-এর সাথে যুক্ত থেকে বৃতি, দলমণ্ডল ও গর্ভাশয়কে ধারণ করে।',
+['অংশ: পুষ্পাধার (Receptacle)','কার্য: ফুলের সব অংশকে ধারণ করা','সংযোগ: pedicel ও গর্ভাশয়ের সাথে'],
+'Pedicel & Receptacle',
+'The base on which all floral parts sit. It connects the pedicel to the calyx, corolla and ovary and supports the whole flower.',
+['Part: Receptacle','Function: Holds all floral parts','Connection: Pedicel and ovary']);
+
+/* 2. Epicalyx */
+add('Epicalyx','epicalyx',
+'উপবৃতি (Epicalyx)',
+'বৃতির (calyx) নিচে অবস্থিত সবুজ বৃতি-সদৃশ ছোট অংশগুলোর সমষ্টি। জবা ফুলে এটি সাধারণত ৭–১০টি ছোট মঞ্জরিপত্র (bracteole) নিয়ে গঠিত এবং কুঁড়িকে রক্ষা করে।',
+['সংখ্যা: সাধারণত ৭–৮টি (মডেলে ৭টি)','অবস্থান: বৃতির নিচে','কার্য: কুঁড়ি ও বৃতিকে সুরক্ষা দেওয়া'],
+'Epicalyx',
+'The whorl of small green bract-like structures just below the calyx. In Hibiscus it usually has 7–10 bracteoles and protects the bud.',
+['Count: Usually 7–8 (7 in model)','Location: Below the calyx','Function: Protects bud and calyx']);
+
+for(let i=1;i<=7;i++){
+  const n=String(i).padStart(2,'0');
+  add(`Epicalyx_Bract_${n}`,'epicalyx',
+  `উপবৃতি মঞ্জরিপত্র ${n} (Epicalyx Bract ${n})`,
+  `জবা ফুলের উপবৃতির ${i}নং ছোট সবুজ মঞ্জরিপত্র। এটি বৃতির গোড়ার চারপাশে ঘিরে থেকে কুঁড়ি অবস্থায় ফুলের ভেতরের অংশকে রক্ষা করে।`,
+  ['অংশ: উপবৃতির একটি মঞ্জরিপত্র','অবস্থান: বৃতির নিচে বৃত্তাকারে','কার্য: কুঁড়ি সুরক্ষা'],
+  `Epicalyx Bract ${n}`,
+  `Bracteole number ${i} of the epicalyx. It surrounds the base of the calyx and protects the inner floral parts in the bud stage.`,
+  ['Part: One epicalyx bracteole','Location: In a ring below the calyx','Function: Bud protection']);
+}
+
+/* 3. Calyx */
+add('Calyx','calyx',
+'বৃতি (Calyx)',
+'পাঁচটি সবুজ বৃতি-পত্র (sepal)-এর সমষ্টি, যা ফুলের সবচেয়ে বাইরের প্রধান আবরণ। এটি কুঁড়ি অবস্থায় দলমণ্ডল ও প্রজনন অঙ্গগুলোকে রক্ষা করে। জবা ফুলের বৃতিতে ৫টি সিপাল থাকে।',
+['সংখ্যা: ৫টি সিপাল','অবস্থান: দলমণ্ডলের নিচে, উপবৃতির উপরে','কার্য: কুঁড়ি ও ভেতরের অংশ রক্ষা','ধরন: বহুবৃতি (polysepalous)'],
+'Calyx',
+'The whorl of five green sepals, the outermost main covering of the flower. It protects the petals and reproductive organs in the bud. Hibiscus has 5 sepals.',
+['Count: 5 sepals','Location: Below corolla, above epicalyx','Function: Protects bud and inner parts','Type: Polysepalous']);
+
+for(let i=1;i<=5;i++){
+  const n=String(i).padStart(2,'0');
+  add(`Sepal_${n}`,'calyx',
+  `বৃতি-পত্র ${n} (Sepal ${n})`,
+  `জবা ফুলের বৃতির ${i}নং সবুজ বৃতি-পত্র (sepal)। এটি পাঁচটি বৃতির একটি এবং কুঁড়ি অবস্থায় ভেতরের পাপড়ি ও প্রজনন অঙ্গকে রক্ষা করে।`,
+  ['মোট সিপাল: ৫টি','অবস্থান: ফুলের বাইরের আবরণ','কার্য: সুরক্ষা'],
+  `Sepal ${n}`,
+  `Sepal number ${i} of the Hibiscus calyx. It is one of the five sepals and protects the petals and reproductive organs during the bud stage.`,
+  ['Total sepals: 5','Location: Outer covering of flower','Function: Protection']);
+}
+
+/* 4. Corolla */
+add('Corolla','corolla',
+'দলমণ্ডল (Corolla)',
+'পাঁচটি বড়, রঙিন পাপড়ি (petal)-এর সমষ্টি। জবার দলমণ্ডল উজ্জ্বল লাল, গোলাপি বা হলুদ হয়ে থাকে এবং পরাগায়নকারী পাখি ও পোকামাকড়কে আকর্ষণ করে। পাপড়িগুলো গোড়ায় যুক্ত থাকে (gamopetalous)।',
+['সংখ্যা: ৫টি পাপড়ি','রঙ: সাধারণত উজ্জ্বল লাল','কার্য: পরাগায়নকারীকে আকর্ষণ','ধরন: যুক্তদল (gamopetalous)'],
+'Corolla',
+'The whorl of five large, coloured petals. Hibiscus corolla is usually bright red, pink or yellow and attracts pollinators such as birds and insects. Petals are fused at the base (gamopetalous).',
+['Count: 5 petals','Colour: Usually bright red','Function: Attracts pollinators','Type: Gamopetalous']);
+
+/* 5. Androecium */
+add('Androecium','androecium',
+'পুংস্তবক (Androecium / Staminal Column)',
+'জবা ফুলের অসংখ্য পুংকেশর (stamen) ফিলামেন্টের মাধ্যমে যুক্ত হয়ে একটি নলাকার পুংস্তম্ভ (staminal column) গঠন করে, যাকে monadelphous condition বলে। এর ওপর অসংখ্য রেণুথলি (anther) থাকে, যা পরাগরেণু উৎপাদন করে।',
+['ধরন: monadelphous (যুক্ত পুংকেশর)','অংশ: ফিলামেন্ট + রেণুথলি','কার্য: পরাগরেণু উৎপাদন','বিশেষ: নলের মতো পুংস্তম্ভ গঠন'],
+'Androecium (Staminal Column)',
+'The numerous stamens of Hibiscus fuse by their filaments into a tubular staminal column — a monadelphous condition. Numerous anthers sit on it and produce pollen grains.',
+['Type: Monadelphous (fused stamens)','Parts: Filament + Anther','Function: Pollen production','Special: Forms a tubular column']);
+
+/* 6. Gynoecium */
+add('Gynoecium','gynoecium',
+'স্ত্রীস্তবক (Gynoecium / Pistil)',
+'ফুলের স্ত্রী প্রজনন অঙ্গ। জবার গর্ভাশয় ৫টি গর্ভপত্র (carpel) যুক্ত হয়ে গঠিত হয় এবং পুংস্তম্ভের ভেতর দিয়ে স্টাইল (style) ও পাঁচটি রসিলা দাগ (stigma) বেরিয়ে আসে। পরাগায়নের পর গর্ভাশয়ে বীজ তৈরি হয়।',
+['গর্ভপত্র: ৫টি (syncarpous)','অংশ: গর্ভাশয়, স্টাইল, স্টিগমা','স্টিগমা: ৫টি, রসিলা','কার্য: পরাগ গ্রহণ ও বীজ উৎপাদন'],
+'Gynoecium (Pistil)',
+'The female reproductive organ. The Hibiscus ovary is formed by five fused carpels (syncarpous), and the style with five sticky stigmas emerges through the staminal column. After pollination, seeds develop in the ovary.',
+['Carpels: 5 (syncarpous)','Parts: Ovary, style, stigma','Stigma: 5, sticky','Function: Pollen reception and seed production']);
+
+/* 7. Ovary Internal Anatomy */
+add('Ovary_Longitudinal_Section','ovary',
+'গর্ভাশয়ের লম্বচ্ছেদ (Ovary - Longitudinal Section)',
+'গর্ভাশয়কে লম্বালম্বিভাবে কাটলে দেখা যায় ভেতরের বহুকোষী (multilocular) প্রকোষ্ঠ, অক্ষীয় প্লাসেন্টেশন (axile placentation) এবং ডিম্বক (ovule)-এর বিন্যাস। জবার গর্ভাশয়ে ৫টি প্রকোষ্ঠ ও প্রতিটিতে একাধিক ডিম্বক থাকে।',
+['দৃশ্য: লম্বচ্ছেদ','প্রকোষ্ঠ: ৫টি (multilocular)','প্লাসেন্টেশন: অক্ষীয় (axile)','ধারণ করে: ডিম্বক (ovules)'],
+'Ovary - Longitudinal Section',
+'A lengthwise cut of the ovary reveals the internal multilocular chambers, axile placentation and arrangement of ovules. The Hibiscus ovary has 5 locules with several ovules in each.',
+['View: Longitudinal section','Locules: 5 (multilocular)','Placentation: Axile','Contains: Ovules']);
+
+add('Ovary_Transverse_Section','ovary',
+'গর্ভাশয়ের অনুপ্রস্থচ্ছেদ (Ovary - Transverse Section)',
+'গর্ভাশয়কে আড়াআড়িভাবে কাটলে ৫টি গর্ভপত্রের সীমানা, ৫টি প্রকোষ্ঠ এবং কেন্দ্রীয় অক্ষের চারপাশে ডিম্বকের বিন্যাস (axile placentation) স্পষ্ট দেখা যায়।',
+['দৃশ্য: অনুপ্রস্থচ্ছেদ','গর্ভপত্র: ৫টি','প্রকোষ্ঠ: ৫টি','প্লাসেন্টেশন: অক্ষীয়'],
+'Ovary - Transverse Section',
+'A cross-section of the ovary clearly shows the boundaries of the five carpels, five locules, and the arrangement of ovules around the central axis (axile placentation).',
+['View: Transverse section','Carpels: 5','Locules: 5','Placentation: Axile']);
+
+/* ===== 3. GROUP FALLBACK ===== */
+const GROUP={
+  receptacle:{bn:{name:'পুষ্পাধার (Receptacle)',desc:'ফুলের সমস্ত অংশ যে ভিত্তির ওপর বসে থাকে। এটি পুষ্প stalk-এর সাথে যুক্ত হয়ে বৃতি, দলমণ্ডল ও গর্ভাশয়কে ধারণ করে এবং পুষ্পভাগগুলোকে সঠিক অবস্থানে রাখে।',facts:['পুষ্প stalk-এর সাথে যুক্ত','সব পুষ্পভাগকে ধারণ করে','গর্ভাশয়ের গোড়ায় অবস্থিত']},en:{name:'Receptacle',desc:'The base on which all floral parts sit. It connects to the pedicel and holds the calyx, corolla and ovary in position.',facts:['Joined to the pedicel','Holds all floral parts','Located at the base of the ovary']}},
+  epicalyx:{bn:{name:'উপবৃতি (Epicalyx)',desc:'বৃতির নিচে অবস্থিত সবুজ মঞ্জরিপত্রের বৃত্ত। জবা ফুলে এটি ৭–১০টি ছোট অংশ নিয়ে গঠিত এবং কুঁড়িকে রক্ষা করে।',facts:['সাধারণত ৭–৮টি মঞ্জরিপত্র','বৃতির নিচে অবস্থিত','কুঁড়ি সুরক্ষায় সাহায্য করে']},en:{name:'Epicalyx',desc:'The whorl of green bracteoles below the calyx. In Hibiscus it has 7–10 parts and protects the bud.',facts:['Usually 7–8 bracteoles','Located below the calyx','Helps protect the bud']}},
+  calyx:{bn:{name:'বৃতি (Calyx)',desc:'পাঁচটি সবুজ বৃতি-পত্রের সমষ্টি, যা ফুলের বাইরের প্রধান আবরণ। এটি কুঁড়ি অবস্থায় দলমণ্ডল ও প্রজনন অঙ্গ রক্ষা করে।',facts:['৫টি সিপাল','বহুবৃতি (polysepalous)','কুঁড়ি রক্ষা করে']},en:{name:'Calyx',desc:'The whorl of five green sepals, the main outer covering of the flower. It protects the petals and reproductive organs in the bud.',facts:['5 sepals','Polysepalous','Protects the bud']}},
+  corolla:{bn:{name:'দলমণ্ডল (Corolla)',desc:'পাঁচটি বড় রঙিন পাপড়ির সমষ্টি। জবার দলমণ্ডল উজ্জ্বল লাল বা গোলাপি এবং পরাগায়নকারীকে আকর্ষণ করে।',facts:['৫টি পাপড়ি','উজ্জ্বল রঙের','পরাগায়নকারী আকর্ষণ করে']},en:{name:'Corolla',desc:'The whorl of five large coloured petals. Hibiscus corolla is bright red or pink and attracts pollinators.',facts:['5 petals','Brightly coloured','Attracts pollinators']}},
+  androecium:{bn:{name:'পুংস্তবক (Androecium)',desc:'অসংখ্য পুংকেশর যুক্ত হয়ে নলাকার পুংস্তম্ভ গঠন করে (monadelphous)। রেণুথলি পরাগরেণু উৎপাদন করে।',facts:['Monadelphous','পুংস্তম্ভ গঠন করে','পরাগরেণু উৎপাদন করে']},en:{name:'Androecium',desc:'Numerous stamens fused into a tubular staminal column (monadelphous). Anthers produce pollen grains.',facts:['Monadelphous','Forms a staminal column','Produces pollen']}},
+  gynoecium:{bn:{name:'স্ত্রীস্তবক (Gynoecium)',desc:'৫টি গর্ভপত্র যুক্ত হয়ে গর্ভাশয় গঠন করে (syncarpous)। স্টাইল ও ৫টি রসিলা স্টিগমা পুংস্তম্ভের ভেতর দিয়ে বেরিয়ে আসে।',facts:['৫টি গর্ভপত্র','Syncarpous','৫টি রসিলা স্টিগমা']},en:{name:'Gynoecium',desc:'Five fused carpels form the ovary (syncarpous). The style and five sticky stigmas emerge through the staminal column.',facts:['5 carpels','Syncarpous','5 sticky stigmas']}},
+  ovary:{bn:{name:'গর্ভাশয়ের অন্তর্গঠন (Ovary Internal Anatomy)',desc:'গর্ভাশয়ের লম্বচ্ছেদ ও অনুপ্রস্থচ্ছেদে ৫টি প্রকোষ্ঠ, অক্ষীয় প্লাসেন্টেশন এবং ডিম্বকের বিন্যাস দেখা যায়।',facts:['৫টি প্রকোষ্ঠ (multilocular)','অক্ষীয় প্লাসেন্টেশন','ডিম্বক ধারণ করে']},en:{name:'Ovary Internal Anatomy',desc:'Longitudinal and transverse sections show five locules, axile placentation and the arrangement of ovules.',facts:['5 locules (multilocular)','Axile placentation','Contains ovules']}}
+};
+
+/* ===== EXTRA DETAIL ===== */
+const X=[
+[/Epicalyx|Bract/,'উপবৃতির মঞ্জরিপত্রগুলো বৃতির গোড়ায় বৃত্তাকারে সাজানো থাকে এবং দেখতে ছোট সবুজ পাতার মতো।','এগুলো ফুল ফোটার আগে কুঁড়িকে পোকামাকড় ও যান্ত্রিক আঘাত থেকে রক্ষা করে।','The epicalyx bracteoles are arranged in a ring at the base of the calyx and look like small green leaves.','They protect the bud from insects and mechanical damage before flowering.'],
+[/Calyx|Sepal/,'বৃতির সিপালগুলো সবুজ, রসালো ও কিছুটা যুক্ত থাকে; ফুল ফোটার সাথে সাথে এগুলো পেছনের দিকে সরে যায়।','শুষ্ক বা ক্ষতিগ্রস্ত বৃতিতে কুঁড়ি ফাটতে সমস্যা হয় এবং ফুল অকালে ঝরে পড়তে পারে।','The sepals are green, fleshy and partly fused; they bend back as the flower opens.','A damaged or dry calyx can prevent the bud from opening and cause early flower drop.'],
+[/Corolla/,'দলমণ্ডলের পাপড়িগুলো বড়, পাতলা ও উজ্জ্বল রঙের হয়; গোড়ায় এরা যুক্ত থাকে।','পাপড়ির রঙ ও আকৃতি পরাগায়নকারী পাখি ও পোকামাকড়কে আকর্ষণে মূল ভূমিকা রাখে।','The petals are large, thin and brightly coloured, fused at the base.','Petal colour and shape play the main role in attracting pollinating birds and insects.'],
+[/Androecium/,'পুংকেশরের ফিলামেন্টগুলো যুক্ত হয়ে একটি নল (staminal column) তৈরি করে, যার ওপর অসংখ্য এক-কোষীয় রেণুথলি থাকে।','পরিপক্ব রেণুথলি ফেটে পরাগরেণু বের হয়, যা পোকামাকড়ের গায়ে লেগে অন্য ফুলে انتقال পায়।','The filaments fuse into a tube (staminal column) bearing numerous one-celled anthers.','Ripe anthers burst to release pollen, which sticks to insects and is carried to other flowers.'],
+[/Gynoecium/,'পুংস্তম্ভের ভেতর দিয়ে স্টাইল ওপরে ওঠে এবং শেষে ৫টি রসিলা স্টিগমায় বিভক্ত হয়।','পরাগরেণু স্টিগমায় পড়লে পরাগনালি তৈরি হয়ে গর্ভাশয়ে পৌঁছে নিষেক ঘটায়।','The style rises through the staminal column and ends in five sticky stigmas.','When pollen lands on a stigma, a pollen tube grows down to the ovary and fertilisation occurs.'],
+[/Ovary/,'গর্ভাশয়ের ভেতরের দেয়ালে অক্ষ বরাবর ডিম্বকগুলো সাজানো থাকে, যা axile placentation নির্দেশ করে।','নিষেকের পর ডিম্বক থেকে বীজ এবং গর্ভাশয় থেকে ফল (ক্যাপসুল) তৈরি হয়।','Ovules are arranged along the central axis inside the ovary, indicating axile placentation.','After fertilisation, ovules become seeds and the ovary develops into a fruit (capsule).']
+];
+function moreHTML(k){
+  const x=k&&X.find(r=>r[0].test(k));if(!x)return'';
+  const bn=LANG==='bn',i=bn?1:3;
+  return `<div class="more detail"><h4>${bn?'গঠন ও বৈশিষ্ট্য':'Structure'}</h4><p>${x[i]}</p><h4>${bn?'বোটানিক্যাল ও ব্যবহারিক গুরুত্ব':'Botanical & Applied Relevance'}</h4><p>${x[i+1]}</p></div>`;
+}
+
+/* ===== 4. STATE & HELPERS ===== */
+const MODEL_URL='Hibiscus.glb';
+let selectedKey=null, selectedGroup=null;
+const $=id=>document.getElementById(id);
+const T=k=>UI[LANG][k]||k;
+function grpName(g){return (UI[LANG].groups||{})[g]||g}
+
+/* ===== 5. RENDER CHIPS ===== */
+const GROUPS=['receptacle','epicalyx','calyx','corolla','androecium','gynoecium','ovary'];
+const GROUP_ICONS={receptacle:'fa-anchor',epicalyx:'fa-leaf',calyx:'fa-seedling',corolla:'fa-fan',androecium:'fa-wind',gynoecium:'fa-venus',ovary:'fa-circle-nodes'};
+function renderChips(){
+  const c=$('chips');c.innerHTML='';
+  GROUPS.forEach(g=>{
+    const b=document.createElement('button');
+    b.className='chip'+(selectedGroup===g&&!selectedKey?' active':'');
+    b.innerHTML=`<div class="ico"><i class="fas ${GROUP_ICONS[g]||'fa-leaf'}"></i></div><b>${grpName(g)}</b>`;
+    b.onclick=()=>{selectGroup(g);};
+    c.appendChild(b);
+  });
+}
+
+/* ===== 6. DETAIL PANEL ===== */
+function showOverview(){
+  selectedKey=null;selectedGroup=null;
+  $('panelTitle').textContent=T('defaultTitle');
+  $('panelEn').textContent='';
+  const d=$('detail');
+  d.innerHTML=`
+    <div class="detail-title"><i class="fas fa-seedling"></i>${T('defaultTitle')}</div>
+    <div class="detail"><p>${T('defaultDesc')}</p></div>
+    <div class="more detail"><h4>${T('facts')}</h4>
+      <ul class="facts">${T('defaultFacts').map(f=>`<li>${f}</li>`).join('')}</ul>
+    </div>`;
+  renderChips();clearHighlight();
+}
+function selectGroup(g){
+  selectedGroup=g;selectedKey=null;
+  const G=GROUP[g];const data=G?G[LANG]:null;
+  if(!data){showOverview();return;}
+  $('panelTitle').textContent=data.name;
+  $('panelEn').textContent=LANG==='bn'?GROUP[g].en.name:'';
+  const d=$('detail');
+  d.innerHTML=`
+    <div class="detail-title"><i class="fas ${GROUP_ICONS[g]||'fa-leaf'}"></i>${data.name}<span class="badge">${T('selectedGroup')}</span></div>
+    <div class="detail"><p>${data.desc}</p></div>
+    <div class="more detail"><h4>${T('facts')}</h4>
+      <ul class="facts">${(data.facts||[]).map(f=>`<li>${f}</li>`).join('')}</ul>
+    </div>
+    ${moreHTML(g)}`;
+  renderChips();highlightGroup(g);
+}
+function selectKey(k){
+  if(!DB[k]){showOverview();return;}
+  selectedKey=k;selectedGroup=DB[k].grp;
+  const e=DB[k][LANG];
+  $('panelTitle').textContent=e.name;
+  $('panelEn').textContent=LANG==='bn'?DB[k].en.name:'';
+  const d=$('detail');
+  d.innerHTML=`
+    <div class="detail-title"><i class="fas ${GROUP_ICONS[DB[k].grp]||'fa-leaf'}"></i>${e.name}<span class="badge">${T('selected')}</span></div>
+    <div class="detail"><p>${e.desc}</p></div>
+    <div class="more detail"><h4>${T('facts')}</h4>
+      <ul class="facts">${(e.facts||[]).map(f=>`<li>${f}</li>`).join('')}</ul>
+    </div>
+    ${moreHTML(k)}`;
+  renderChips();
+  $('selIndicatorText').textContent=grpName(DB[k].grp)+' • '+e.name;
+  $('selIndicator').classList.add('show');
+  highlightKey(k);
+}
+
+/* ===== 7. THREE.JS SCENE ===== */
+const canvas=$('canvas'),viewer=$('viewer');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+renderer.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,canvas.clientWidth/canvas.clientHeight,0.01,100);
+camera.position.set(0,0.3,3.2);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.08;controls.target.set(0,0,0);
+controls.minDistance=.5;controls.maxDistance=12;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x223344,1.0));
+const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(3,5,4);scene.add(key);
+const rim=new THREE.DirectionalLight(0xff8899,.6);rim.position.set(-4,2,-3);scene.add(rim);
+const fill=new THREE.DirectionalLight(0x88ccff,.4);fill.position.set(0,-3,2);scene.add(fill);
+
+const root=new THREE.Group();scene.add(root);
+let modelRoot=null;
+const pickables=[];
+const matCache={};
+function matFor(name){
+  if(matCache[name])return matCache[name];
+  let c=0xcc3344;
+  if(/epicalyx|bract|calyx|sepal/i.test(name))c=0x2e7d32;
+  else if(/corolla/i.test(name))c=0xd81b2a;
+  else if(/androecium/i.test(name))c=0xf2b134;
+  else if(/gynoecium/i.test(name))c=0xf7e08a;
+  else if(/ovary/i.test(name))c=0xe8c86a;
+  else if(/root|receptacle/i.test(name))c=0x3c7a45;
+  const m=new THREE.MeshStandardMaterial({color:c,roughness:.65,metalness:.05});
+  matCache[name]=m;return m;
+}
+function normName(n){return String(n||'').replace(/\s+/g,'_').replace(/\.\d+$/,'')}
+
+function registerMeshes(obj){
+  obj.traverse(o=>{
+    if(o.isMesh){
+      o.userData.dbKey=resolveKey(normName(o.name), normName(o.parent&&o.parent.name));
+      o.userData.basePos=o.position.clone();
+      o.userData.baseScale=o.scale.clone();
+      pickables.push(o);
+    }
+  });
+}
+function resolveKey(name,parentName){
+  if(DB[name])return name;
+  if(DB[parentName])return parentName;
+  const n=name.replace(/^.*:/,'');
+  if(DB[n])return n;
+  for(const k in DB){
+    if(k.toLowerCase()===name.toLowerCase())return k;
+  }
+  if(/bract/i.test(name))return 'Epicalyx_Bract_01';
+  if(/sepal/i.test(name))return 'Sepal_01';
+  if(/epicalyx/i.test(name))return 'Epicalyx';
+  if(/calyx/i.test(name))return 'Calyx';
+  if(/corolla/i.test(name))return 'Corolla';
+  if(/androecium|stamen/i.test(name))return 'Androecium';
+  if(/gynoecium|pistil/i.test(name))return 'Gynoecium';
+  if(/longitudinal/i.test(name))return 'Ovary_Longitudinal_Section';
+  if(/transverse/i.test(name))return 'Ovary_Transverse_Section';
+  if(/root|receptacle/i.test(name))return 'Hibiscus_Flower_Root';
+  return null;
+}
+
+/* ===== 8. FALLBACK PROCEDURAL FLOWER ===== */
+function buildFallbackFlower(){
+  const g=new THREE.Group();
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,1.2,16),matFor('Hibiscus_Flower_Root'));
+  stem.position.y=-.9;stem.name='Hibiscus_Flower_Root';g.add(stem);
+  const rec=new THREE.Mesh(new THREE.SphereGeometry(.16,20,16),matFor('Hibiscus_Flower_Root'));
+  rec.position.y=-.3;rec.scale.y=.6;rec.name='Hibiscus_Flower_Root';g.add(rec);
+  for(let i=0;i<7;i++){
+    const a=i/7*Math.PI*2;
+    const b=new THREE.Mesh(new THREE.ConeGeometry(.045,.28,8),matFor('Epicalyx'));
+    b.position.set(Math.cos(a)*.24,-.26,Math.sin(a)*.24);
+    b.rotation.z=Math.cos(a)*.6;b.rotation.x=-Math.sin(a)*.6;
+    b.name='Epicalyx_Bract_0'+(i+1);g.add(b);
+  }
+  for(let i=0;i<5;i++){
+    const a=i/5*Math.PI*2;
+    const s=new THREE.Mesh(new THREE.ConeGeometry(.11,.4,10),matFor('Calyx'));
+    s.position.set(Math.cos(a)*.2,-.12,Math.sin(a)*.2);
+    s.rotation.z=Math.cos(a)*.45;s.rotation.x=-Math.sin(a)*.45;
+    s.name='Sepal_0'+(i+1);g.add(s);
+  }
+  for(let i=0;i<5;i++){
+    const a=i/5*Math.PI*2;
+    const p=new THREE.Mesh(new THREE.SphereGeometry(.42,24,16),matFor('Corolla'));
+    p.scale.set(1,.08,.55);
+    p.position.set(Math.cos(a)*.34,.12,Math.sin(a)*.34);
+    p.rotation.y=-a;
+    p.rotation.z=.35;
+    p.name='Corolla_Petal_'+(i+1);
+    g.add(p);
+  }
+  const col=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.75,16),matFor('Androecium'));
+  col.position.y=.42;col.name='Androecium';g.add(col);
+  for(let i=0;i<20;i++){
+    const a=i/20*Math.PI*2, y=.25+ (i%5)*.09;
+    const an=new THREE.Mesh(new THREE.SphereGeometry(.022,10,8),matFor('Androecium'));
+    an.position.set(Math.cos(a)*.06,y,Math.sin(a)*.06);
+    an.name='Androecium';g.add(an);
+  }
+  const style=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.25,10),matFor('Gynoecium'));
+  style.position.y=1.0;style.name='Gynoecium';g.add(style);
+  for(let i=0;i<5;i++){
+    const a=i/5*Math.PI*2;
+    const st=new THREE.Mesh(new THREE.SphereGeometry(.03,10,8),matFor('Gynoecium'));
+    st.position.set(Math.cos(a)*.05,1.14,Math.sin(a)*.05);
+    st.name='Gynoecium';g.add(st);
+  }
+  const ov=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),matFor('Ovary'));
+  ov.position.y=.05;ov.name='Ovary_Longitudinal_Section';g.add(ov);
+  g.position.y=.25;
+  return g;
+}
+
+/* ===== 9. LOAD MODEL ===== */
+const loadingEl=$('loading'),loadBar=$('loadBar'),loadText=$('loadText'),statusPill=$('statusPill');
+function setProgress(p,txt){loadBar.style.width=Math.round(p*100)+'%';if(txt)loadText.textContent=txt}
+function finishLoading(){
+  loadingEl.style.display='none';
+  statusPill.classList.remove('load');statusPill.classList.add('ok');
+  statusPill.innerHTML=`<i class="fas fa-check-circle"></i><span>${T('loaded')}</span>`;
+}
+function startWithFallback(){
+  modelRoot=buildFallbackFlower();
+  root.add(modelRoot);
+  registerMeshes(modelRoot);
+  fitCamera();
+  setProgress(1,'Demo model');finishLoading();
+}
+function fitCamera(){
+  const box=new THREE.Box3().setFromObject(root);
+  const size=box.getSize(new THREE.Vector3());
+  const c=box.getCenter(new THREE.Vector3());
+  const maxDim=Math.max(size.x,size.y,size.z)||1;
+  const dist=maxDim*2.2;
+  controls.target.copy(c);
+  camera.position.set(c.x+dist*.25,c.y+dist*.18,c.z+dist);
+  camera.near=maxDim/100;camera.far=maxDim*100;camera.updateProjectionMatrix();
+  controls.update();
+}
+
+const loader=new THREE.GLTFLoader();
+loader.load(MODEL_URL,
+  gltf=>{
+    modelRoot=gltf.scene;
+    root.add(modelRoot);
+    registerMeshes(modelRoot);
+    fitCamera();
+    setProgress(1);finishLoading();
+  },
+  xhr=>{
+    if(xhr.total)setProgress(xhr.loaded/xhr.total);
+  },
+  err=>{
+    console.warn('GLB load failed, using fallback:',err);
+    startWithFallback();
+  }
+);
+
+/* ===== 10. HIGHLIGHT / PICKING ===== */
+let highlighted=[];
+function clearHighlight(){
+  highlighted.forEach(o=>{
+    if(o.userData.__hlMat){o.material=o.userData.__origMat;delete o.userData.__hlMat}
+  });
+  highlighted=[];
+  $('selIndicator').classList.remove('show');
+}
+function highlightList(objs){
+  clearHighlight();
+  objs.forEach(o=>{
+    o.userData.__origMat=o.material;
+    const m=o.material.clone();
+    m.emissive=new THREE.Color(0x0A84FF);
+    m.emissiveIntensity=.55;
+    o.material=m;o.userData.__hlMat=m;
+    highlighted.push(o);
+  });
+}
+function highlightKey(k){
+  highlightList(pickables.filter(o=>o.userData.dbKey===k));
+}
+function highlightGroup(g){
+  const keys=new Set(Object.keys(DB).filter(k=>DB[k].grp===g));
+  highlightList(pickables.filter(o=>o.userData.dbKey&&keys.has(o.userData.dbKey)));
+}
+
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+const tooltip=$('tooltip');
+let pointerDown=false,downX=0,downY=0,moved=false;
+
+function setPointer(e){
+  const r=canvas.getBoundingClientRect();
+  pointer.x=((e.clientX-r.left)/r.width)*2-1;
+  pointer.y=-((e.clientY-r.top)/r.height)*2+1;
+}
+function pickAt(e){
+  setPointer(e);
+  raycaster.setFromCamera(pointer,camera);
+  const hits=raycaster.intersectObjects(pickables,false);
+  if(!hits.length)return null;
+  return hits[0].object;
+}
+canvas.addEventListener('pointerdown',e=>{pointerDown=true;moved=false;downX=e.clientX;downY=e.clientY});
+canvas.addEventListener('pointermove',e=>{
+  if(pointerDown&&(Math.abs(e.clientX-downX)>4||Math.abs(e.clientY-downY)>4))moved=true;
+  if(pointerDown)return;
+  const o=pickAt(e);
+  if(o&&o.userData.dbKey){
+    const nm=DB[o.userData.dbKey][LANG].name;
+    tooltip.textContent=nm;
+    tooltip.classList.add('show');
+    const r=viewer.getBoundingClientRect();
+    tooltip.style.left=Math.min(e.clientX-r.left+12,r.width-230)+'px';
+    tooltip.style.top=Math.max(e.clientY-r.top-38,8)+'px';
+    canvas.style.cursor='pointer';
+  }else{
+    tooltip.classList.remove('show');
+    canvas.style.cursor='grab';
+  }
+});
+canvas.addEventListener('pointerleave',()=>{tooltip.classList.remove('show')});
+canvas.addEventListener('pointerup',e=>{
+  pointerDown=false;
+  if(moved)return;
+  const o=pickAt(e);
+  if(o&&o.userData.dbKey){
+    selectKey(o.userData.dbKey);
+  }
+});
+window.addEventListener('pointerup',()=>{pointerDown=false});
+
+/* ===== 11. CONTROLS ===== */
+let autoRotate=false,exploded=false;
+const btnRotate=$('btnRotate'),btnReset=$('btnReset'),btnZoomIn=$('btnZoomIn'),btnZoomOut=$('btnZoomOut'),btnExplode=$('btnExplode'),btnFullscreen=$('btnFullscreen'),btnFsClose=$('fsClose');
+
+btnRotate.onclick=()=>{
+  autoRotate=!autoRotate;
+  controls.autoRotate=autoRotate;
+  controls.autoRotateSpeed=1.6;
+  btnRotate.classList.toggle('active',autoRotate);
+};
+btnReset.onclick=()=>{
+  autoRotate=false;controls.autoRotate=false;btnRotate.classList.remove('active');
+  exploded=false;btnExplode.classList.remove('active');
+  root.children.forEach(c=>{if(c.userData.basePos)c.position.copy(c.userData.basePos)});
+  if(modelRoot)modelRoot.traverse(o=>{if(o.userData.basePos){o.position.copy(o.userData.basePos);o.scale.copy(o.userData.baseScale||o.scale)}});
+  fitCamera();
+};
+function zoom(f){
+  const dir=camera.position.clone().sub(controls.target);
+  const len=dir.length();
+  const nl=THREE.MathUtils.clamp(len*f,.5,12);
+  camera.position.copy(controls.target).add(dir.setLength(nl));
+}
+btnZoomIn.onclick=()=>zoom(.82);
+btnZoomOut.onclick=()=>zoom(1.22);
+btnExplode.onclick=()=>{
+  exploded=!exploded;
+  btnExplode.classList.toggle('active',exploded);
+  if(!modelRoot)return;
+  modelRoot.traverse(o=>{
+    if(o.isMesh&&o.userData.basePos){
+      const dir=o.userData.basePos.clone().normalize();
+      if(dir.lengthSq()<1e-4)dir.set(0,1,0);
+      o.position.copy(o.userData.basePos).addScaledVector(dir,exploded?.22:0);
+    }
+  });
+};
+function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement||viewer.classList.contains('fs-fallback'))}
+function enterFs(){
+  if(viewer.requestFullscreen){viewer.requestFullscreen().catch(()=>fallbackFs())}
+  else if(viewer.webkitRequestFullscreen){viewer.webkitRequestFullscreen()}
+  else fallbackFs();
+}
+function fallbackFs(){viewer.classList.add('fs-fallback');viewer.classList.add('is-fs');resize()}
+function exitFs(){
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(document.webkitFullscreenElement)document.webkitExitFullscreen();
+  viewer.classList.remove('fs-fallback');viewer.classList.remove('is-fs');
+  resize();
+}
+btnFullscreen.onclick=()=>{isFs()?exitFs():enterFs()};
+btnFsClose.onclick=exitFs;
+document.addEventListener('fullscreenchange',()=>{
+  viewer.classList.toggle('is-fs',!!document.fullscreenElement);
+  resize();
+});
+document.addEventListener('webkitfullscreenchange',()=>{
+  viewer.classList.toggle('is-fs',!!document.webkitFullscreenElement);
+  resize();
+});
+
+/* ===== 12. RESIZE & LOOP ===== */
+function resize(){
+  const w=canvas.clientWidth||1,h=canvas.clientHeight||1;
+  renderer.setSize(w,h,false);
+  camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+if(window.ResizeObserver){
+  new ResizeObserver(resize).observe(viewer);
+}
+window.addEventListener('resize',resize);
+window.addEventListener('orientationchange',()=>setTimeout(resize,200));
+
+let last=performance.now();
+function animate(now){
+  requestAnimationFrame(animate);
+  const dt=Math.min((now-last)/1000,.05);last=now;
+  controls.update();
+  renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+
+/* ===== 13. LANGUAGE SWITCH ===== */
+document.querySelectorAll('.lang-btn').forEach(b=>{
+  b.onclick=()=>{
+    LANG=b.dataset.lang;
+    localStorage.setItem('hib_lang',LANG);
+    document.body.classList.toggle('lang-bn',LANG==='bn');
+    document.documentElement.lang=LANG;
+    document.querySelectorAll('.lang-btn').forEach(x=>x.classList.toggle('active',x===b));
+    document.querySelectorAll('[data-i18n]').forEach(el=>{
+      const k=el.dataset.i18n;
+      if(UI[LANG][k])el.textContent=UI[LANG][k];
+    });
+    renderChips();
+    if(selectedKey)selectKey(selectedKey);
+    else if(selectedGroup)selectGroup(selectedGroup);
+    else showOverview();
+    statusPill.innerHTML=`<i class="fas fa-check-circle"></i><span>${T('loaded')}</span>`;
+  };
+});
+
+/* ===== 14. BOOT ===== */
+document.body.classList.toggle('lang-bn',LANG==='bn');
+document.documentElement.lang=LANG;
+document.querySelectorAll('.lang-btn').forEach(x=>x.classList.toggle('active',x.dataset.lang===LANG));
+document.querySelectorAll('[data-i18n]').forEach(el=>{
+  const k=el.dataset.i18n;
+  if(UI[LANG][k])el.textContent=UI[LANG][k];
+});
+renderChips();
+showOverview();
+setProgress(.05,T('loadingSub'));
+setTimeout(resize,50);
+</script>
+</body>
+</html>
